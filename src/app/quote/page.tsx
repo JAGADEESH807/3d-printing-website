@@ -12,7 +12,7 @@ export default function QuotePage() {
     <div className="mx-auto max-w-6xl px-4 py-12">
       <h1 className="text-3xl font-black tracking-tight">Instant 3D printing quote</h1>
       <p className="mt-2 max-w-2xl text-stone-600">
-        Upload your model to see it in 3D and get an estimate. Your file stays on your device until you send it to us.
+        Upload your model to see it in 3D and get an estimate. Your file is only sent to us when you request the print.
       </p>
       <div className="mt-8">
         <QuoteForm />

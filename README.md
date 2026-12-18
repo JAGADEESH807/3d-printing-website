@@ -17,6 +17,19 @@ npm run dev
 
 3. Open http://localhost:3000
 
+## Connect Supabase (saves quote requests and model files)
+
+1. In Supabase, open **SQL Editor > New query**, paste everything from `supabase/setup.sql`, and click **Run**.
+   This creates the `quote_requests` table and a private `models` storage bucket.
+2. Copy `.env.example` to `.env.local` in this folder.
+3. From **Project Settings > API Keys** (or **API** on older projects), fill in:
+   - `NEXT_PUBLIC_SUPABASE_URL`: the project URL
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: the publishable (or anon) key
+   - `SUPABASE_SECRET_KEY`: the secret (or service_role) key. Keep this private.
+4. Restart `npm run dev`, submit a test quote, and check **Table Editor > quote_requests** and **Storage > models**.
+
+Without these settings the site still works; quote requests are only printed in the terminal.
+
 ## Where to change things
 
 | What | File |
@@ -32,15 +45,14 @@ npm run dev
 - Home, Shop (8 sample products), product pages, Services, Materials guide, Contact, policy pages, sitemap and robots.txt.
 - Instant quote: upload STL, OBJ or 3MF, 3D preview, size and volume check against the 260 mm build volume,
   material, colour, infill and quantity options, and a live estimate including GST.
-- Quote request form (name, WhatsApp number, PIN code, consent). The file is analysed in the browser and not uploaded yet;
-  customers send it on WhatsApp with their reference number.
+- Quote request form (name, WhatsApp number, PIN code, consent). With Supabase connected, the request is saved and the
+  model file is uploaded to private storage; without it, customers send the file on WhatsApp with their reference number.
 - Shop orders go through WhatsApp for now.
 - Floating WhatsApp button on every page.
 
 ## Next steps
 
-1. Supabase: save quote requests and upload model files to storage.
-2. Admin panel: review requests, set final price, shipping and ETA, send a payment link.
-3. Razorpay checkout for the shop and payment links for custom quotes.
-4. Shiprocket shipping labels and tracking; WhatsApp and email notifications.
-5. Real photos, final name, domain, and deploy to Vercel.
+1. Admin panel: review requests, set final price, shipping and ETA, send a payment link.
+2. Razorpay checkout for the shop and payment links for custom quotes.
+3. Shiprocket shipping labels and tracking; WhatsApp and email notifications.
+4. Real photos, final name, domain, and deploy to Vercel.

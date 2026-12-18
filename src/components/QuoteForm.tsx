@@ -15,6 +15,7 @@ import {
   loadModel,
   type ModelInfo,
 } from "@/lib/model";
+import { getBrowserSupabase } from "@/lib/supabase/browser";
 import { ModelViewer } from "./ModelViewer";
 
 const colourSwatches: Record<string, string> = {
@@ -28,6 +29,7 @@ export function QuoteForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   const [fileName, setFileName] = useState("");
+  const [file, setFile] = useState<File | null>(null);
   const [object, setObject] = useState<THREE.Object3D | null>(null);
   const [info, setInfo] = useState<ModelInfo | null>(null);
 
@@ -38,6 +40,7 @@ export function QuoteForm() {
 
   const [submitted, setSubmitted] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [fileReceived, setFileReceived] = useState(false);
 
   const currentMaterial = materials.find((m) => m.id === material)!;
   const fits = info ? fitsBuildVolume(info.sizeMm, site.buildVolumeMm) : true;
@@ -62,6 +65,7 @@ export function QuoteForm() {
     }
     setStatus("loading");
     setFileName(file.name);
+    setFile(file);
     try {
       const obj = await loadModel(file);
       const modelInfo = analyseModel(obj);
@@ -109,6 +113,24 @@ export function QuoteForm() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Something went wrong");
+
+      // Upload the model straight to storage with the one-time URL from the server.
+      let received = false;
+      const supabase = getBrowserSupabase();
+      if (data.upload && supabase && file) {
+        const { error: uploadError } = await supabase.storage
+          .from("models")
+          .uploadToSignedUrl(data.upload.path, data.upload.token, file);
+        if (!uploadError) {
+          const confirm = await fetch("/api/quote/confirm", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ reference: data.reference }),
+          });
+          received = confirm.ok && (await confirm.json()).ok === true;
+        }
+      }
+      setFileReceived(received);
       setSubmitted(data.reference);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
@@ -244,17 +266,24 @@ export function QuoteForm() {
         {submitted ? (
           <div className="rounded-2xl border border-green-200 bg-green-50 p-5" role="status">
             <p className="font-semibold text-green-800">Request received. Reference {submitted}</p>
-            <p className="mt-1 text-sm text-green-800">
-              We&apos;ll check your file and send the final price, shipping and delivery date on WhatsApp. To share the
-              file now, send it with your reference number:
-            </p>
+            {fileReceived ? (
+              <p className="mt-1 text-sm text-green-800">
+                We have your file. We&apos;ll check it and send the final price, shipping and delivery date on WhatsApp,
+                usually within one working day. Questions? Message us with your reference number:
+              </p>
+            ) : (
+              <p className="mt-1 text-sm text-green-800">
+                We&apos;ll check your file and send the final price, shipping and delivery date on WhatsApp. Please send
+                the file to us with your reference number:
+              </p>
+            )}
             <a
-              href={whatsappLink(`Hi ${site.name}, here is the file for quote ${submitted} (${fileName}).`)}
+              href={whatsappLink(fileReceived ? `Hi ${site.name}, about my quote ${submitted}.` : `Hi ${site.name}, here is the file for quote ${submitted} (${fileName}).`)}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-3 inline-block rounded-full bg-[#25D366] px-4 py-2 text-sm font-semibold text-white"
             >
-              Send file on WhatsApp
+              {fileReceived ? "Message us on WhatsApp" : "Send file on WhatsApp"}
             </a>
           </div>
         ) : (
