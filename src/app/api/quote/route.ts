@@ -1,4 +1,4 @@
-import { materials } from "@/config/pricing";
+import { readMaterials } from "@/lib/db/catalog";
 import { ACCEPTED_EXTENSIONS, fileExtension } from "@/lib/model";
 import { getServerSupabase, MODELS_BUCKET } from "@/lib/supabase/server";
 
@@ -32,6 +32,7 @@ export async function POST(request: Request) {
   if (!/^[6-9]\d{9}$/.test(phone)) return bad("Please enter a 10-digit Indian mobile number.");
   if (!/^[1-9]\d{5}$/.test(pincode)) return bad("Please enter a valid 6-digit PIN code.");
   if (body.consent !== true) return bad("Please accept the privacy notice to continue.");
+  const materials = await readMaterials().catch(() => []);
   if (!materials.some((m) => m.id === material)) return bad("Please choose a material.");
   const ext = fileExtension(fileName);
   if (!(ACCEPTED_EXTENSIONS as readonly string[]).includes(ext)) return bad("Please upload an STL, OBJ or 3MF file.");

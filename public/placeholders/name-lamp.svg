@@ -1,0 +1,9 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 800'><defs><linearGradient id='bg' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#fff4e6'/><stop offset='1' stop-color='#fed7aa'/></linearGradient><linearGradient id='sh' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#000' stop-opacity='.18'/><stop offset='1' stop-color='#000' stop-opacity='0'/></linearGradient><pattern id='layers' width='8' height='8' patternUnits='userSpaceOnUse'><path d='M0 7.5h8' stroke='#000' stroke-opacity='.06'/></pattern></defs><rect width='800' height='800' fill='url(#bg)'/><ellipse cx='400' cy='660' rx='250' ry='34' fill='#000' opacity='.12'/>
+<circle cx='400' cy='380' r='260' fill='#fb923c' opacity='.25'/>
+<rect x='170' y='540' width='460' height='110' rx='18' fill='#292524'/>
+<rect x='170' y='540' width='460' height='110' rx='18' fill='url(#layers)'/>
+<rect x='200' y='300' width='400' height='250' rx='16' fill='#fffbeb'/>
+<rect x='200' y='300' width='400' height='250' rx='16' fill='url(#layers)'/>
+<text x='400' y='455' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' font-size='110' fill='#f97316'>Ria</text>
+<circle cx='590' cy='600' r='8' fill='#facc15'/>
+</svg>

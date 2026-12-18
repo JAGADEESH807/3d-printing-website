@@ -1,19 +1,44 @@
 import Link from "next/link";
-import type { Product } from "@/data/products";
+import type { Product } from "@/lib/types";
 import { formatINR } from "@/lib/pricing";
 import { ProductImage } from "./ProductImage";
+import { Stars } from "./Stars";
 
 export function ProductCard({ product }: { product: Product }) {
+  const off =
+    product.compareAtPrice && product.compareAtPrice > product.price
+      ? Math.round((1 - product.price / product.compareAtPrice) * 100)
+      : 0;
+  const soldOut = product.stock !== null && product.stock <= 0;
   return (
     <Link
       href={`/shop/${product.slug}`}
-      className="group overflow-hidden rounded-2xl border border-stone-200 bg-white transition hover:shadow-md"
+      className="group flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white transition hover:-translate-y-0.5 hover:shadow-lg"
     >
-      <ProductImage product={product} className="aspect-square" />
-      <div className="p-4">
-        <p className="font-semibold group-hover:text-brand">{product.name}</p>
-        <p className="mt-1 text-sm text-stone-500">{product.material} · {product.sizeCm} cm</p>
-        <p className="mt-2 font-bold">{formatINR(product.price)}</p>
+      <div className="relative">
+        <ProductImage src={product.images[0]} alt={product.name} className="aspect-square" />
+        {off > 0 && (
+          <span className="absolute left-3 top-3 rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white">{off}% off</span>
+        )}
+        {soldOut && (
+          <span className="absolute right-3 top-3 rounded-full bg-stone-900 px-2 py-0.5 text-xs font-bold text-white">Sold out</span>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-4">
+        <p className="font-semibold leading-snug group-hover:text-brand">{product.name}</p>
+        <p className="mt-1 text-xs text-stone-500">
+          {product.material}
+          {product.sizeCm ? ` · ${product.sizeCm} cm` : ""}
+        </p>
+        {product.rating ? (
+          <p className="mt-1 flex items-center gap-1 text-xs text-stone-500">
+            <Stars rating={product.rating} /> ({product.reviewCount})
+          </p>
+        ) : null}
+        <p className="mt-auto pt-2">
+          <span className="font-bold">{formatINR(product.price)}</span>
+          {off > 0 && <span className="ml-2 text-sm text-stone-400 line-through">{formatINR(product.compareAtPrice!)}</span>}
+        </p>
       </div>
     </Link>
   );

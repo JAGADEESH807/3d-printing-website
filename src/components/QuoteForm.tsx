@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type * as THREE from "three";
-import { materials, infillOptions, type MaterialId } from "@/config/pricing";
-import { site, whatsappLink } from "@/config/site";
-import { estimatePrice, formatINR } from "@/lib/pricing";
+import { estimatePrice, formatINR, infillOptions } from "@/lib/pricing";
+import type { Material, PricingSettings } from "@/lib/types";
+import { waLink } from "@/lib/utils";
 import {
   ACCEPTED_EXTENSIONS,
   MAX_FILE_MB,
@@ -25,7 +25,21 @@ const colourSwatches: Record<string, string> = {
 
 type Status = "idle" | "loading" | "ready" | "error";
 
-export function QuoteForm() {
+export function QuoteForm({
+  materials,
+  pricing,
+  buildVolumeMm,
+  storeName,
+  whatsapp,
+}: {
+  materials: Material[];
+  pricing: PricingSettings;
+  buildVolumeMm: { x: number; y: number; z: number };
+  storeName: string;
+  whatsapp: string;
+}) {
+  const site = { name: storeName, buildVolumeMm };
+  const whatsappLink = (m: string) => waLink(whatsapp, m);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   const [fileName, setFileName] = useState("");
@@ -33,8 +47,8 @@ export function QuoteForm() {
   const [object, setObject] = useState<THREE.Object3D | null>(null);
   const [info, setInfo] = useState<ModelInfo | null>(null);
 
-  const [material, setMaterial] = useState<MaterialId>("pla");
-  const [colour, setColour] = useState("White");
+  const [material, setMaterial] = useState<string>(materials[0]?.id ?? "pla");
+  const [colour, setColour] = useState(materials[0]?.colours[0] ?? "White");
   const [infill, setInfill] = useState<number>(infillOptions[1].value);
   const [quantity, setQuantity] = useState(1);
 
@@ -42,11 +56,11 @@ export function QuoteForm() {
   const [sending, setSending] = useState(false);
   const [fileReceived, setFileReceived] = useState(false);
 
-  const currentMaterial = materials.find((m) => m.id === material)!;
+  const currentMaterial = materials.find((m) => m.id === material) ?? materials[0];
   const fits = info ? fitsBuildVolume(info.sizeMm, site.buildVolumeMm) : true;
   const estimate = useMemo(
-    () => (info ? estimatePrice({ volumeCm3: info.volumeCm3, material, infill, quantity }) : null),
-    [info, material, infill, quantity],
+    () => (info && currentMaterial ? estimatePrice({ volumeCm3: info.volumeCm3, material: currentMaterial, infill, quantity, pricing }) : null),
+    [info, currentMaterial, infill, quantity, pricing],
   );
 
   async function onFile(file: File | undefined) {
@@ -79,7 +93,7 @@ export function QuoteForm() {
     }
   }
 
-  function onMaterialChange(id: MaterialId) {
+  function onMaterialChange(id: string) {
     setMaterial(id);
     const m = materials.find((x) => x.id === id)!;
     if (!m.colours.includes(colour)) setColour(m.colours[0]);
@@ -248,14 +262,14 @@ export function QuoteForm() {
           {estimate ? (
             <>
               <p className="mt-1 text-4xl font-bold">{formatINR(estimate.total)}</p>
-              <p className="text-sm text-stone-400">incl. 18% GST · shipping confirmed after file check</p>
+              <p className="text-sm text-stone-400">{pricing.gstRate > 0 ? `incl. ${Math.round(pricing.gstRate * 100)}% GST · ` : ""}shipping confirmed after file check</p>
               <dl className="mt-4 space-y-1 text-sm">
                 <div className="flex justify-between"><dt>Material</dt><dd>{formatINR(estimate.materialCost)}</dd></div>
                 <div className="flex justify-between"><dt>Machine time (~{fmt(estimate.hoursPerPart * quantity)} h)</dt><dd>{formatINR(estimate.machineCost)}</dd></div>
                 <div className="flex justify-between"><dt>Setup and file check</dt><dd>{formatINR(estimate.setupFee)}</dd></div>
                 {estimate.discount > 0 && <div className="flex justify-between text-green-400"><dt>Bulk discount</dt><dd>-{formatINR(estimate.discount)}</dd></div>}
                 {estimate.minimumApplied && <div className="text-amber-300">Minimum order value applied</div>}
-                <div className="flex justify-between"><dt>GST</dt><dd>{formatINR(estimate.gst)}</dd></div>
+                {estimate.gst > 0 && <div className="flex justify-between"><dt>GST</dt><dd>{formatINR(estimate.gst)}</dd></div>}
               </dl>
             </>
           ) : (
