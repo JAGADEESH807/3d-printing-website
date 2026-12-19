@@ -24,7 +24,7 @@ const testimonials = [
 
 export default async function Home() {
   const [settings, products, materials] = await Promise.all([getSettings(), getProducts(), getMaterials()]);
-  const { business, buildVolumeMm: bv, shipping } = settings;
+  const { buildVolumeMm: bv, shipping } = settings;
   const featured = (products.filter((p) => p.featured).length ? products.filter((p) => p.featured) : products).slice(0, 4);
 
   return (
