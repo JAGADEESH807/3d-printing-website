@@ -44,13 +44,16 @@ const list = (s: string) =>
 /* ------------------------------------------------------------------ products */
 
 /** Gives the browser a one-time URL to upload a product photo straight to storage. */
-export async function createProductImageUpload(fileName: string) {
+// Upload helpers return { error } rather than throw: production hides thrown messages.
+export type UploadTicket = { path: string; token: string; publicUrl: string; error?: undefined } | { error: string };
+
+export async function createProductImageUpload(fileName: string): Promise<UploadTicket> {
   await requireAdmin();
   const ext = (fileName.split(".").pop() ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
-  if (!["jpg", "jpeg", "png", "webp", "avif"].includes(ext)) throw new Error("Use a JPG, PNG, WebP or AVIF image.");
+  if (!["jpg", "jpeg", "png", "webp", "avif"].includes(ext)) return { error: "Use a JPG, PNG, WebP or AVIF image." };
   const path = `${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}.${ext}`;
   const { data, error } = await db().storage.from(PRODUCT_BUCKET).createSignedUploadUrl(path);
-  if (error || !data) throw new Error(error?.message ?? "Upload failed");
+  if (error || !data) return { error: error?.message ?? "Upload failed" };
   const publicUrl = db().storage.from(PRODUCT_BUCKET).getPublicUrl(path).data.publicUrl;
   return { path: data.path, token: data.token, publicUrl };
 }
@@ -71,14 +74,14 @@ function mediaUrl(v: string) {
 }
 
 /** One-time URL to upload a product video or 3D model straight to storage. */
-export async function createProductMediaUpload(fileName: string, kind: "video" | "model") {
+export async function createProductMediaUpload(fileName: string, kind: "video" | "model"): Promise<UploadTicket> {
   await requireAdmin();
   const ext = (fileName.split(".").pop() ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
   const allowed = kind === "video" ? VIDEO_TYPES : MODEL_TYPES;
-  if (!allowed.includes(ext)) throw new Error(kind === "video" ? "Use an MP4, WebM or MOV video." : "Use an STL, OBJ, 3MF or GLB file.");
+  if (!allowed.includes(ext)) return { error: kind === "video" ? "Use an MP4, WebM or MOV video." : "Use an STL, OBJ, 3MF or GLB file." };
   const path = `${kind}/${crypto.randomUUID()}.${ext}`;
   const { data, error } = await db().storage.from(MEDIA_BUCKET).createSignedUploadUrl(path);
-  if (error || !data) throw new Error(error?.message ?? "Upload failed");
+  if (error || !data) return { error: error?.message ?? "Upload failed" };
   const publicUrl = db().storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;
   return { path: data.path, token: data.token, publicUrl };
 }
@@ -112,12 +115,27 @@ export async function saveProduct(_prev: ActionState, f: FormData): Promise<Acti
     model_url: mediaUrl(str(f, "modelUrl", 500)),
     updated_at: new Date().toISOString(),
   };
+  const { data: before } = id ? await db().from("products").select("images, video_url, model_url").eq("id", id).maybeSingle() : { data: null };
   const q = id ? db().from("products").update(row).eq("id", id) : db().from("products").insert(row);
   const { error } = await q;
   if (error) return { ok: false, message: error.code === "23505" ? "Another product already uses that web address (slug)." : error.message };
+  if (before) {
+    const kept = new Set([...row.images, row.video_url, row.model_url]);
+    await removeStoredFiles([...(before.images ?? []), before.video_url, before.model_url].filter((u) => u && !kept.has(u)));
+  }
   updateTag(CATALOG_TAG);
   if (!id) redirect("/admin/products?saved=1");
   return { ok: true, message: "Saved. The shop shows the change right away." };
+}
+
+/** Deletes uploaded files (our product buckets only) that a product no longer uses. */
+async function removeStoredFiles(urls: (string | null)[]) {
+  const byBucket = new Map<string, string[]>();
+  for (const url of urls) {
+    const m = url?.match(/\/storage\/v1\/object\/public\/(product-images|product-media)\/(.+)$/);
+    if (m) byBucket.set(m[1], [...(byBucket.get(m[1]) ?? []), decodeURIComponent(m[2])]);
+  }
+  for (const [bucket, paths] of byBucket) await db().storage.from(bucket).remove(paths);
 }
 
 export async function deleteProduct(f: FormData) {
@@ -126,7 +144,10 @@ export async function deleteProduct(f: FormData) {
   // Keep products that appear in past orders: hide instead of delete.
   const { count } = await db().from("order_items").select("id", { count: "exact", head: true }).eq("product_id", id);
   if (count) await db().from("products").update({ active: false }).eq("id", id);
-  else await db().from("products").delete().eq("id", id);
+  else {
+    const { data: gone } = await db().from("products").delete().eq("id", id).select("images, video_url, model_url").maybeSingle();
+    if (gone) await removeStoredFiles([...(gone.images ?? []), gone.video_url, gone.model_url]);
+  }
   updateTag(CATALOG_TAG);
   redirect("/admin/products");
 }

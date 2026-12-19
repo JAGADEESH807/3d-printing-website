@@ -38,7 +38,9 @@ export function ProductForm({ product, categories, materials }: { product?: Prod
     setMediaBusy(kind);
     setMediaError("");
     try {
-      const { path, token, publicUrl } = await createProductMediaUpload(file.name, kind);
+      const ticket = await createProductMediaUpload(file.name, kind);
+      if (ticket.error !== undefined) throw new Error(ticket.error);
+      const { path, token, publicUrl } = ticket;
       const { error } = await supabase.storage.from("product-media").uploadToSignedUrl(path, token, file, {
         contentType: kind === "video" ? file.type || "video/mp4" : "application/octet-stream",
       });
@@ -64,7 +66,9 @@ export function ProductForm({ product, categories, materials }: { product?: Prod
     try {
       for (const file of Array.from(files).slice(0, 8)) {
         if (file.size > 5 * 1024 * 1024) throw new Error(`${file.name} is over 5 MB. Please use a smaller photo.`);
-        const { path, token, publicUrl } = await createProductImageUpload(file.name);
+        const ticket = await createProductImageUpload(file.name);
+        if (ticket.error !== undefined) throw new Error(ticket.error);
+        const { path, token, publicUrl } = ticket;
         const { error } = await supabase.storage.from("product-images").uploadToSignedUrl(path, token, file, { contentType: file.type });
         if (error) throw new Error(error.message);
         setImages((prev) => [...prev, publicUrl]);
