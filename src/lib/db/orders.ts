@@ -7,12 +7,13 @@ import { createRazorpayOrder, razorpayConfigured, razorpayKeyId } from "@/lib/ra
 import { checkPromo, computeTotals, type PromoCheck } from "@/lib/totals";
 import { includedGst } from "@/lib/pricing";
 import { isGstin, isIndianMobile, randomCode } from "@/lib/utils";
+import { findTemplate, loadDesign } from "./designer";
 import { addressRow, cleanAddress, sameAddress, toAddress, type Address } from "@/lib/address";
 
 export type PaymentChoice = "online" | "upi" | "cod" | "manual";
 
 export interface CheckoutInput {
-  items?: { productId: string; colour?: string; personalisation?: string; quantity: number }[];
+  items?: { productId: string; colour?: string; personalisation?: string; quantity: number; designId?: string; designToken?: string }[];
   quote?: { reference: string; token: string };
   name: string;
   phone: string;
@@ -97,7 +98,7 @@ export async function createOrder(input: CheckoutInput, userId: string | null = 
   const gstin = (billing ?? a).gstin ?? null;
 
   // Build the order lines from trusted prices.
-  type Line = { product_id: string | null; name: string; category_id: string | null; colour: string | null; personalisation: string | null; unit_price: number; quantity: number; line_total: number };
+  type Line = { product_id: string | null; name: string; category_id: string | null; colour: string | null; personalisation: string | null; unit_price: number; quantity: number; line_total: number; design_id?: string; design?: unknown };
   const lines: Line[] = [];
   let codAllowed = settings.shipping.codEnabled;
   let shippingOverride: number | undefined;
@@ -127,10 +128,30 @@ export async function createOrder(input: CheckoutInput, userId: string | null = 
     codAllowed = false;
     quoteRow = { id: q.id, reference: q.reference };
   } else {
-    const items = (input.items ?? []).filter((i) => i.quantity > 0).slice(0, 50);
-    if (!items.length) throw new CheckoutError("Your cart is empty.");
+    const all = (input.items ?? []).filter((i) => i.quantity > 0).slice(0, 50);
+    if (!all.length) throw new CheckoutError("Your cart is empty.");
+    // Keychain designer lines: priced from the saved design, which the server priced.
+    for (const item of all.filter((i) => i.designId)) {
+      const d = await loadDesign(item.designId!, item.designToken ?? null);
+      if (!d) throw new CheckoutError("A custom keychain in your cart couldn't be found. Please remove it and design it again.");
+      const quantity = Math.min(99, Math.max(1, Math.floor(item.quantity)));
+      const tpl = await findTemplate(d.templateSlug, d.templateVersion);
+      lines.push({
+        product_id: null,
+        name: `Custom keychain: ${tpl?.config.name ?? d.templateSlug}`,
+        category_id: "keychain-designer",
+        colour: null,
+        personalisation: d.summary?.slice(0, 200) ?? null,
+        unit_price: d.price,
+        quantity,
+        line_total: d.price * quantity,
+        design_id: d.id,
+        design: { templateSlug: d.templateSlug, templateVersion: d.templateVersion, customisation: d.design, price: d.price },
+      });
+    }
+    const items = all.filter((i) => !i.designId);
     const ids = [...new Set(items.map((i) => i.productId))];
-    const { data: rows, error } = await supabase.from("products").select("*").in("id", ids).eq("active", true);
+    const { data: rows, error } = ids.length ? await supabase.from("products").select("*").in("id", ids).eq("active", true) : { data: [], error: null };
     if (error) throw error;
     const products = new Map((rows ?? []).map((r) => [r.id, toProduct(r)]));
     const qtyByProduct = new Map<string, number>();
@@ -235,7 +256,7 @@ async function onOrderConfirmed(orderId: string) {
   const supabase = getServerSupabase()!;
   const { data: order } = await supabase.from("orders").select("promo_code, quote_reference").eq("id", orderId).single();
   if (order?.promo_code) await supabase.rpc("use_promo_code", { p_code: order.promo_code });
-  const { data: items } = await supabase.from("order_items").select("product_id, quantity").eq("order_id", orderId);
+  const { data: items } = await supabase.from("order_items").select("product_id, quantity, design_id").eq("order_id", orderId);
   const low: { name: string; stock: number }[] = [];
   for (const item of items ?? []) {
     if (!item.product_id) continue;
@@ -248,6 +269,8 @@ async function onOrderConfirmed(orderId: string) {
   }
   notifyLowStock(low);
   if (order?.quote_reference) await supabase.from("quote_requests").update({ status: "paid" }).eq("reference", order.quote_reference);
+  const designIds = (items ?? []).map((i: { design_id?: string | null }) => i.design_id).filter(Boolean);
+  if (designIds.length) await supabase.from("designs").update({ status: "ordered", updated_at: new Date().toISOString() }).in("id", designIds);
 }
 
 /** Marks an order paid. Safe to call more than once (Checkout callback and webhook). */
@@ -293,7 +316,7 @@ export interface OrderView {
   notes: string | null;
   adminNotes: string | null;
   accessToken: string;
-  items: { id: string; name: string; colour: string | null; personalisation: string | null; unitPrice: number; quantity: number; lineTotal: number; productId: string | null }[];
+  items: { id: string; name: string; colour: string | null; personalisation: string | null; unitPrice: number; quantity: number; lineTotal: number; productId: string | null; designId: string | null }[];
   events: { status: string; note: string | null; createdAt: string }[];
 }
 
@@ -325,7 +348,7 @@ export function toOrderView(o: any, items: any[], events: any[]): OrderView {
     notes: o.notes,
     adminNotes: o.admin_notes,
     accessToken: o.access_token,
-    items: items.map((i) => ({ id: i.id, name: i.name, colour: i.colour, personalisation: i.personalisation, unitPrice: i.unit_price, quantity: i.quantity, lineTotal: i.line_total, productId: i.product_id })),
+    items: items.map((i) => ({ id: i.id, name: i.name, colour: i.colour, personalisation: i.personalisation, unitPrice: i.unit_price, quantity: i.quantity, lineTotal: i.line_total, productId: i.product_id, designId: i.design_id ?? null })),
     events: events.map((e) => ({ status: e.status, note: e.note, createdAt: e.created_at })),
   };
 }

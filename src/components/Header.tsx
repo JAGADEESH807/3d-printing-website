@@ -23,6 +23,7 @@ function useSignedIn() {
 const nav = [
   { href: "/quote", label: "Instant quote" },
   { href: "/shop", label: "Shop" },
+  { href: "/designer", label: "Keychain designer" },
   { href: "/services", label: "Services" },
   { href: "/materials", label: "Materials" },
   { href: "/track", label: "Track order" },

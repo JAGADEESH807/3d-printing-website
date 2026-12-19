@@ -114,7 +114,7 @@ export function CheckoutForm({
     const shipping = shipChoice === "new" ? { address: read("ship_"), save: f.get("ship_save") === "on" } : { id: shipChoice };
     const billing = billSame ? { same: true } : billChoice === "new" ? { address: read("bill_"), save: f.get("bill_save") === "on" } : { id: billChoice };
     const payload = {
-      items: mode === "cart" ? items.map((i) => ({ productId: i.productId, colour: i.colour, personalisation: i.personalisation, quantity: i.quantity })) : undefined,
+      items: mode === "cart" ? items.map((i) => ({ productId: i.productId, colour: i.colour, personalisation: i.personalisation, quantity: i.quantity, designId: i.designId, designToken: i.designToken })) : undefined,
       quote: mode === "quote" && quote ? { reference: quote.reference, token: quote.token } : undefined,
       name: f.get("name"),
       phone: f.get("phone"),

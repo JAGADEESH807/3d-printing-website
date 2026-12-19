@@ -344,3 +344,89 @@ create table if not exists public.notification_settings (
 );
 insert into public.notification_settings (id) values (1) on conflict (id) do nothing;
 alter table public.notification_settings enable row level security;
+
+-------------------------------------------------------------------------------
+-- Keychain designer. Server-only like everything else: RLS on, no policies, so
+-- browsers can't read or change any of it directly. The website checks the
+-- design's private access token (and the signed-in user) before every read.
+-- Empty tables mean "use the starter catalogue built into the website";
+-- Admin > Keychain designer copies the starters in when you first edit them.
+-------------------------------------------------------------------------------
+create table if not exists public.designer_occasions (
+  slug text primary key,
+  name text not null,
+  emoji text not null default '',
+  sort integer not null default 0,
+  active boolean not null default true
+);
+
+create table if not exists public.designer_colours (
+  id text primary key,
+  name text not null,
+  hex text not null check (hex ~ '^#[0-9a-fA-F]{6}$'),
+  available boolean not null default true,
+  sort integer not null default 0
+);
+
+create table if not exists public.designer_templates (
+  slug text primary key,
+  occasion_slug text not null,
+  name text not null,
+  config jsonb not null,
+  version integer not null default 1,
+  active boolean not null default true,
+  sort integer not null default 0,
+  updated_at timestamptz not null default now()
+);
+
+-- Every saved version of a template, so old orders can be rebuilt exactly.
+create table if not exists public.designer_template_versions (
+  id uuid primary key default gen_random_uuid(),
+  template_slug text not null,
+  version integer not null,
+  config jsonb not null,
+  created_at timestamptz not null default now(),
+  unique (template_slug, version)
+);
+
+create table if not exists public.designs (
+  id uuid primary key default gen_random_uuid(),
+  access_token text not null default encode(gen_random_bytes(16), 'hex'),
+  user_id uuid,
+  template_slug text not null,
+  template_version integer not null,
+  customisation jsonb not null,
+  price integer not null,
+  summary text,
+  status text not null default 'draft' check (status in ('draft', 'ordered')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists designs_created_idx on public.designs (created_at desc);
+
+create table if not exists public.generated_assets (
+  id uuid primary key default gen_random_uuid(),
+  design_id uuid not null references public.designs (id) on delete cascade,
+  format text not null check (format in ('stl', '3mf')),
+  storage_path text not null,
+  file_size integer,
+  checksum text,
+  validation_status text not null default 'valid',
+  created_at timestamptz not null default now(),
+  unique (design_id, format)
+);
+
+alter table public.order_items add column if not exists design_id uuid references public.designs (id) on delete set null;
+alter table public.order_items add column if not exists design jsonb;  -- frozen copy of the design and template version
+
+alter table public.designer_occasions enable row level security;
+alter table public.designer_colours enable row level security;
+alter table public.designer_templates enable row level security;
+alter table public.designer_template_versions enable row level security;
+alter table public.designs enable row level security;
+alter table public.generated_assets enable row level security;
+
+-- Private: customers' generated keychain files (20 MB limit). Downloads use short-lived signed links.
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('designer-exports', 'designer-exports', false, 20971520)
+on conflict (id) do nothing;

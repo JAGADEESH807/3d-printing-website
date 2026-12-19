@@ -1,0 +1,77 @@
+# Keychain designer
+
+Customers design a personalised keychain at `/designer`, see it in 3D, and add it to the cart. The shop gets print-ready STL and 3MF files with the order.
+
+## How it works
+
+| Part | Where | What it does |
+| --- | --- | --- |
+| Templates (data) | `src/lib/designer/templates.ts` (starters), `designer_templates` table | Shape, size, text boxes, keyring hole, decorations, fonts, colours, price. JSON, checked by `checkTemplate()` |
+| Geometry engine | `src/lib/designer/engine.ts`, `shapes.ts`, `text.ts` | Builds the solid with [Manifold](https://github.com/elalish/manifold) (WebAssembly, Apache-2.0). Same code in the browser, on the server and in tests |
+| Export | `src/lib/designer/exporters.ts` | Binary STL and 3MF (zipped with fflate) |
+| Page | `src/app/(store)/designer/page.tsx`, `src/components/designer/*` | Occasion, template, text, font, style, colours, decorations, size; live three.js preview |
+| Server | `src/lib/db/designer.ts`, `src/app/api/designer/*` | Validates, prices, saves designs, stores files privately |
+| Admin | `/admin/designer` | Occasions, filament colours, template JSON editor with versions and preview |
+
+Everything is in millimetres. The model lies on the bed (Z = 0), centred, X = width, Y = height, Z up.
+
+### Geometry
+
+1. The base outline (2D) gets a ring of `keyring.wall` mm around the hole, so the hole always has material.
+2. Each text field is turned into outlines with opentype.js and scaled to fit its `region`, between `minSize` and `maxSize` letter height. Too small means a clear "too long" error.
+3. Decorations are built from 2D shapes and placed at anchors. The raised rim follows the edge and stays clear of the hole.
+4. Checks: text or decorations running into the hole or off the edge (error), strokes thinner than `minFeature` (warning), unsupported characters (error).
+5. Raised mode: details are extruded `raisedHeight` mm on top, and fused 0.2 mm into the base for the single STL solid. Engraved mode: text and decorations are cut `recessDepth` mm deep (no rim).
+6. The final solid must be valid (Manifold status), one piece, and have an open hole (genus ≥ 1), or it is rejected.
+
+### Files
+
+- **STL**: one watertight solid, mm.
+- **3MF**: core spec + base materials. Two colours = two mesh bodies (lower and upper part) under one parent object, each tagged with its colour; the colour-change height is in the metadata `addicraft:colour-change-mm`. Slicers show the two bodies as parts and you assign a filament to each. Colour support depends on the slicer; geometry and scale always load.
+- **Two colours on a single-nozzle printer**: everything above the change height is the second colour. Raised text: change at the top of the base (3 mm). Engraved text: start in the letter colour and change at the floor of the letters (2.4 mm), so the surface is the body colour and the letters show the first colour. The admin view of the designer prints the exact instruction.
+
+Tested: every starter template, raised and engraved, one and two colours, plus 9 tricky names in all 7 fonts (`npm run test:designer`). The STL and 3MF files were also checked with lib3mf in strict mode and sliced with PrusaSlicer 2.7 CLI (all manifold, correct size). Please also open a few in your own slicer and do a test print before launch: a preview that looks right is not proof of printability.
+
+### Starting print targets (check on your printer)
+
+Base 3 mm, raised details 1 mm, engraving 0.6 mm, keyring hole 5 mm with a 2 mm wall, smallest stroke 0.8 mm (0.4 mm nozzle), size 36 to 62 mm. All are per-template settings.
+
+## API
+
+All JSON. Errors return `{ "error": "message" }` with status 400 (bad input), 404 or 500.
+
+| Route | Purpose |
+| --- | --- |
+| `GET /api/designer/occasions` | `{ occasions: [{ slug, name, emoji, sort, active }] }` |
+| `GET /api/designer/templates?occasion=birthday` | `{ templates: [TemplateConfig + version], colours: [...] }` |
+| `GET /api/designer/templates/[slug]` | `{ template }` |
+| `POST /api/designer/designs` | Body `{ design: DesignConfig }`. Re-checks the design (options, text, and a full server-side geometry build), sets the price. Returns `{ id, token, price, summary, name }` |
+| `GET /api/designer/designs/[id]?token=` | `{ design }`. Needs the design's token, or an admin session |
+| `POST /api/designer/exports` | Body `{ id, token, files: [{ format: "stl" \| "3mf", size }] }`, max 20 MB each. Returns one-time upload links to the private `designer-exports` bucket |
+| `POST /api/designer/exports/confirm` | Body `{ id, token, files: [{ format, size, checksum }] }`. Records files that really are in storage |
+
+Checkout (`POST /api/checkout`) accepts cart lines with `designId` and `designToken`. The price comes from the saved design. The order line keeps `design_id` and a frozen copy of the design and template version, so the exact keychain can be rebuilt later even if the template changes. Payment rules are unchanged (Razorpay verified server-side; webhooks idempotent).
+
+## Database and storage
+
+Run `supabase/setup.sql` again (safe to rerun). It adds `designer_occasions`, `designer_colours`, `designer_templates`, `designer_template_versions`, `designs`, `generated_assets`, two columns on `order_items`, and the private `designer-exports` bucket. Like the rest of the site, RLS is on with no public policies: only the server (secret key) reads or writes, and it checks the design token first. Downloads use 10-minute signed links. Storage paths use design ids, never customer names.
+
+While the designer tables are empty, the site uses the built-in starter catalogue. Admin > Keychain designer > "Copy starter catalogue to database" makes it editable.
+
+No new environment variables.
+
+## Hosting limits (free plans)
+
+- Geometry runs in the customer's browser. The server check takes about 20 to 60 ms per save, well inside Vercel's limits.
+- Files are small: about 100 to 300 KB (STL) and 20 to 60 KB (3MF) per design. Supabase free storage is 1 GB, so roughly 3,000 designs. Files are uploaded only when a design is added to the cart; abandoned-cart files are a candidate for a monthly clean-up.
+- The WebAssembly engine is about 600 KB and the fonts about 130 KB, loaded only on the designer page.
+
+## Licences
+
+Manifold (Apache-2.0), opentype.js (MIT), fflate (MIT), three.js (MIT). Fonts: Fredoka, Baloo 2, Poppins, Righteous, Bebas Neue, Pacifico, Lobster, all SIL Open Font License 1.1 (commercial use allowed), see `public/designer/fonts/LICENSES.txt`.
+
+## Not done yet
+
+- Kannada, Hindi and other Indian scripts (need fonts plus a shaping engine).
+- Customer downloads of STL/3MF (only the admin sees download buttons, so designs are printed by you).
+- A visual drag-and-drop template editor (templates are edited as JSON with live preview).

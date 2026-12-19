@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/admin-auth";
 import { loadOrder } from "@/lib/db/orders";
+import { designDownloads } from "@/lib/db/designer";
 import { readSettings } from "@/lib/db/catalog";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { formatINR } from "@/lib/pricing";
@@ -58,7 +59,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                     <td className="py-2 pr-3">
                       <span className="font-semibold">{i.name}</span>
                       {i.colour && <span className="text-stone-500"> · {i.colour}</span>}
-                      {i.personalisation && <div className="mt-0.5 rounded bg-amber-50 px-2 py-1 text-xs text-amber-900">Personalise: “{i.personalisation}”</div>}
+                      {i.personalisation && <div className="mt-0.5 rounded bg-amber-50 px-2 py-1 text-xs text-amber-900">{i.designId ? "Design" : "Personalise"}: “{i.personalisation}”</div>}
+                      {i.designId && <DesignFiles designId={i.designId} />}
                     </td>
                     <td className="py-2 pr-3 text-stone-500">{i.quantity} × {formatINR(i.unitPrice)}</td>
                     <td className="py-2 text-right font-semibold">{formatINR(i.lineTotal)}</td>
@@ -146,6 +148,23 @@ function Row({ k, v, bold }: { k: string; v: string; bold?: boolean }) {
     <div className={`flex justify-between ${bold ? "text-base font-bold" : ""}`}>
       <dt className={bold ? "" : "text-stone-600"}>{k}</dt>
       <dd>{v}</dd>
+    </div>
+  );
+}
+
+/** Print files and a link to reopen a keychain design. */
+async function DesignFiles({ designId }: { designId: string }) {
+  const files = await designDownloads(designId);
+  return (
+    <div className="mt-1 flex flex-wrap gap-2 text-xs">
+      {files.map((f) => (
+        <a key={f.format} href={f.url} className="rounded-full bg-stone-900 px-3 py-1 font-semibold text-white">
+          Download {f.format.toUpperCase()}{f.size ? ` (${Math.round(f.size / 1024)} KB)` : ""}
+        </a>
+      ))}
+      <Link href={`/designer?design=${designId}`} target="_blank" className="rounded-full px-3 py-1 font-semibold ring-1 ring-stone-300">
+        Open in designer{files.length ? "" : " to download files"}
+      </Link>
     </div>
   );
 }

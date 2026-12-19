@@ -22,6 +22,7 @@ export function Footer({ business }: { business: BusinessSettings }) {
           <p className="font-semibold text-white">Shop</p>
           <ul className="mt-3 space-y-2 text-sm">
             <li><Link href="/quote" className="transition hover:text-orange-300">Instant quote</Link></li>
+            <li><Link href="/designer" className="transition hover:text-orange-300">Keychain designer</Link></li>
             <li><Link href="/shop" className="transition hover:text-orange-300">Ready-made prints</Link></li>
             <li><Link href="/services" className="transition hover:text-orange-300">Services</Link></li>
             <li><Link href="/materials" className="transition hover:text-orange-300">Materials guide</Link></li>

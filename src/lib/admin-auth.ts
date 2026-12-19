@@ -9,3 +9,9 @@ export async function requireAdmin() {
   const value = (await cookies()).get(ADMIN_COOKIE)?.value;
   if (!(await isValidSession(value))) throw new Error("Not signed in as admin");
 }
+
+/** True when the request carries a valid admin session. */
+export async function isAdmin() {
+  const value = (await cookies()).get(ADMIN_COOKIE)?.value;
+  return isValidSession(value);
+}
