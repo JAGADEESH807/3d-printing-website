@@ -7,6 +7,7 @@ import { readSettings } from "@/lib/db/catalog";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { formatINR } from "@/lib/pricing";
 import { formatDate, waLink } from "@/lib/utils";
+import { formatAddress } from "@/lib/address";
 import { ORDER_STATUSES, PAYMENT_STATUSES, statusLabels } from "@/lib/types";
 import { Badge, Card, Loading, NotConnected, PageTitle, inputClass, labelClass } from "@/components/admin/ui";
 import { ActionForm } from "@/components/admin/ActionForm";
@@ -113,7 +114,13 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             {o.email && <p className="text-sm"><a href={`mailto:${o.email}`} className="text-brand">{o.email}</a></p>}
             {o.gstin && <p className="mt-1 text-sm">GSTIN {o.gstin}</p>}
             <h3 className="mt-4 text-sm font-semibold text-stone-500">Ship to</h3>
-            <p className="text-sm">{a.line1}{a.line2 ? `, ${a.line2}` : ""}<br />{a.city}, {a.state} {a.pincode}</p>
+            <p className="text-sm">{a.name && a.name !== o.name ? <>{a.name}{a.phone ? `, +91 ${a.phone}` : ""}<br /></> : null}{a.company ? <>{a.company}<br /></> : null}{a.line1}{a.line2 ? `, ${a.line2}` : ""}<br />{a.city}, {a.state} {a.pincode}</p>
+            <h3 className="mt-4 text-sm font-semibold text-stone-500">Bill to</h3>
+            {o.billingAddress ? (
+              <p className="text-sm">{o.billingAddress.name}{o.billingAddress.company ? `, ${o.billingAddress.company}` : ""}<br />{formatAddress({ ...o.billingAddress, company: null })}</p>
+            ) : (
+              <p className="text-sm text-stone-500">Same as delivery</p>
+            )}
             {o.notes && (<><h3 className="mt-4 text-sm font-semibold text-stone-500">Customer note</h3><p className="text-sm">{o.notes}</p></>)}
             <p className="mt-4 text-xs text-stone-500">Customer&apos;s private order link:<br /><a href={customerLink} target="_blank" className="break-all text-brand">{customerLink}</a></p>
           </Card>

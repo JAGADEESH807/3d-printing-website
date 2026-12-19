@@ -30,3 +30,8 @@ export function randomCode(length: number) {
 export const isIndianMobile = (s: string) => /^[6-9]\d{9}$/.test(s);
 export const isPincode = (s: string) => /^[1-9]\d{5}$/.test(s);
 export const isGstin = (s: string) => /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(s);
+
+/** Only allow redirects to paths on this site. */
+export function safeNext(next: string | null | undefined, fallback = "/account") {
+  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : fallback;
+}

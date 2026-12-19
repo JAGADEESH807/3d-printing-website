@@ -1,8 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart";
+import { getAuthBrowser } from "@/lib/supabase/auth-browser";
+
+/** Whether a customer is signed in (from the local session; the server re-checks on every protected page). */
+function useSignedIn() {
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  useEffect(() => {
+    const supabase = getAuthBrowser();
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(Boolean(session)));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  return signedIn;
+}
 
 const nav = [
   { href: "/quote", label: "Instant quote" },
@@ -15,6 +29,7 @@ const nav = [
 export function Header({ name, announcement }: { name: string; announcement: string }) {
   const [open, setOpen] = useState(false);
   const { count, ready } = useCart();
+  const signedIn = useSignedIn();
   return (
     <>
       {announcement && (
@@ -40,6 +55,16 @@ export function Header({ name, announcement }: { name: string; announcement: str
             ))}
           </nav>
           <div className="flex items-center gap-2">
+            {signedIn === false ? (
+              <Link href="/login" className="hidden rounded-full px-3 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100 sm:block">Sign in</Link>
+            ) : (
+              <Link href="/account" className="rounded-full p-2 hover:bg-stone-100" aria-label="My account">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+                </svg>
+              </Link>
+            )}
             <Link href="/cart" className="relative rounded-full p-2 hover:bg-stone-100" aria-label={`Cart, ${count} items`}>
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
                 <path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6" />
@@ -71,7 +96,7 @@ export function Header({ name, announcement }: { name: string; announcement: str
         </div>
         {open && (
           <nav id="mobile-nav" className="border-t border-stone-200 bg-white px-4 py-3 lg:hidden">
-            {[...nav, { href: "/faq", label: "FAQ" }, { href: "/contact", label: "Contact" }].map((item) => (
+            {[...nav, { href: "/account", label: signedIn ? "My account" : "Sign in" }, { href: "/faq", label: "FAQ" }, { href: "/contact", label: "Contact" }].map((item) => (
               <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className="block py-2 text-base font-medium text-stone-800">
                 {item.label}
               </Link>

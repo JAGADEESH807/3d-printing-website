@@ -5,7 +5,8 @@ import { getServerSupabase } from "@/lib/supabase/server";
 import { createRazorpayOrder, razorpayConfigured, razorpayKeyId } from "@/lib/razorpay";
 import { checkPromo, computeTotals, type PromoCheck } from "@/lib/totals";
 import { includedGst } from "@/lib/pricing";
-import { isGstin, isIndianMobile, isPincode, randomCode } from "@/lib/utils";
+import { isGstin, isIndianMobile, randomCode } from "@/lib/utils";
+import { addressRow, cleanAddress, sameAddress, toAddress, type Address } from "@/lib/address";
 
 export type PaymentChoice = "online" | "upi" | "cod" | "manual";
 
@@ -15,14 +16,44 @@ export interface CheckoutInput {
   name: string;
   phone: string;
   email?: string;
-  address: { line1: string; line2?: string; city: string; state: string; pincode: string };
-  gstin?: string;
+  shipping: AddressChoice;
+  billing?: AddressChoice & { same?: boolean };
   promoCode?: string;
   paymentMethod: PaymentChoice;
   notes?: string;
 }
 
+/** A saved address (by id) or a new one typed at checkout. */
+export interface AddressChoice {
+  id?: string;
+  address?: Partial<Address>;
+  save?: boolean;
+}
+
 export class CheckoutError extends Error {}
+
+/** Turns an address choice into a checked address, saving new ones to the customer's address book. */
+async function resolveAddress(choice: AddressChoice | undefined, userId: string | null, what: string, kind: "shipping" | "billing"): Promise<Address> {
+  const supabase = getServerSupabase()!;
+  if (choice?.id) {
+    if (!userId) throw new CheckoutError(`Please sign in to use a saved ${what}.`);
+    const { data } = await supabase.from("addresses").select("*").eq("id", choice.id).eq("user_id", userId).maybeSingle();
+    if (!data) throw new CheckoutError(`That saved ${what} wasn't found. Please choose another.`);
+    return toAddress(data);
+  }
+  const checked = cleanAddress(choice?.address, what);
+  if (!checked.ok) throw new CheckoutError(checked.message);
+  if (userId && choice?.save) {
+    const { data: existing } = await supabase.from("addresses").select("*").eq("user_id", userId);
+    const list = (existing ?? []).map(toAddress);
+    if (!list.some((a) => sameAddress(a, checked.address))) {
+      const column = kind === "billing" ? "is_default_billing" : "is_default_shipping";
+      const first = !list.some((a) => (kind === "billing" ? a.isDefaultBilling : a.isDefaultShipping));
+      await supabase.from("addresses").insert({ ...addressRow(checked.address), user_id: userId, [column]: first });
+    }
+  }
+  return checked.address;
+}
 
 export async function lookupPromo(code: string, itemsTotal: number, scope: "shop" | "custom", phone?: string): Promise<PromoCheck> {
   const supabase = getServerSupabase();
@@ -50,7 +81,7 @@ export async function paymentOptions() {
 }
 
 /** Validates the cart or quote, prices it from the database and creates the order. */
-export async function createOrder(input: CheckoutInput) {
+export async function createOrder(input: CheckoutInput, userId: string | null = null) {
   const supabase = getServerSupabase();
   if (!supabase) throw new CheckoutError("Online ordering opens once the store database is connected. Please order on WhatsApp for now.");
   const settings = await readSettings();
@@ -58,13 +89,11 @@ export async function createOrder(input: CheckoutInput) {
   const name = input.name?.trim().slice(0, 100);
   const phone = input.phone?.replace(/\D/g, "").slice(-10);
   const email = input.email?.trim().slice(0, 200) || null;
-  const gstin = input.gstin?.trim().toUpperCase() || null;
-  const a = input.address ?? ({} as CheckoutInput["address"]);
   if (!name) throw new CheckoutError("Please enter your name.");
   if (!phone || !isIndianMobile(phone)) throw new CheckoutError("Please enter a 10-digit Indian mobile number.");
-  if (!a.line1?.trim() || !a.city?.trim() || !a.state?.trim()) throw new CheckoutError("Please fill in your full address.");
-  if (!isPincode(a.pincode ?? "")) throw new CheckoutError("Please enter a valid 6-digit PIN code.");
-  if (gstin && !isGstin(gstin)) throw new CheckoutError("That GSTIN doesn't look right. Leave it blank if you don't need a business invoice.");
+  const a = await resolveAddress(input.shipping, userId, "delivery address", "shipping");
+  const billing = input.billing?.same || !input.billing ? null : await resolveAddress(input.billing, userId, "billing address", "billing");
+  const gstin = (billing ?? a).gstin ?? null;
 
   // Build the order lines from trusted prices.
   type Line = { product_id: string | null; name: string; category_id: string | null; colour: string | null; personalisation: string | null; unit_price: number; quantity: number; line_total: number };
@@ -161,7 +190,9 @@ export async function createOrder(input: CheckoutInput) {
       name,
       phone,
       email,
-      address: { line1: a.line1.trim(), line2: a.line2?.trim() || "", city: a.city.trim(), state: a.state.trim(), pincode: a.pincode },
+      user_id: userId,
+      address: { name: a.name, phone: a.phone, company: a.company ?? "", line1: a.line1, line2: a.line2 ?? "", city: a.city, state: a.state, pincode: a.pincode },
+      billing_address: billing,
       gstin,
       items_total: totals.itemsTotal,
       discount: totals.discount,
@@ -231,7 +262,8 @@ export interface OrderView {
   name: string;
   phone: string;
   email: string | null;
-  address: { line1: string; line2?: string; city: string; state: string; pincode: string };
+  address: { name?: string; phone?: string; company?: string; line1: string; line2?: string; city: string; state: string; pincode: string };
+  billingAddress: Address | null;
   gstin: string | null;
   itemsTotal: number;
   discount: number;
@@ -263,6 +295,7 @@ export function toOrderView(o: any, items: any[], events: any[]): OrderView {
     phone: o.phone,
     email: o.email,
     address: o.address ?? {},
+    billingAddress: o.billing_address ?? null,
     gstin: o.gstin,
     itemsTotal: o.items_total,
     discount: o.discount,

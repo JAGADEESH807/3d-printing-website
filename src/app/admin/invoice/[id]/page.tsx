@@ -30,6 +30,7 @@ async function Invoice({ params }: { params: Promise<{ id: string }> }) {
   const sameState = (o.address.state ?? "").toLowerCase() === (b.state ?? "").toLowerCase();
   const taxable = o.total - o.gstAmount;
   const a = o.address;
+  const bill = o.billingAddress;
 
   return (
     <div className="mx-auto max-w-3xl bg-white p-8 text-sm text-stone-900 print:p-0">
@@ -51,12 +52,19 @@ async function Invoice({ params }: { params: Promise<{ id: string }> }) {
 
       <section className="mt-4 grid grid-cols-2 gap-6">
         <div>
-          <p className="text-xs font-bold uppercase text-stone-500">Bill and ship to</p>
-          <p className="font-semibold">{o.name}</p>
-          <p>{a.line1}{a.line2 ? `, ${a.line2}` : ""}</p>
-          <p>{a.city}, {a.state} {a.pincode}</p>
-          <p>+91 {o.phone}</p>
+          <p className="text-xs font-bold uppercase text-stone-500">{bill ? "Bill to" : "Bill and ship to"}</p>
+          <p className="font-semibold">{(bill ?? a).company || (bill ?? a).name || o.name}</p>
+          {(bill ?? a).company && <p>{(bill ?? a).name}</p>}
+          <p>{(bill ?? a).line1}{(bill ?? a).line2 ? `, ${(bill ?? a).line2}` : ""}</p>
+          <p>{(bill ?? a).city}, {(bill ?? a).state} {(bill ?? a).pincode}</p>
+          <p>+91 {(bill ?? a).phone || o.phone}</p>
           {o.gstin && <p>GSTIN {o.gstin}</p>}
+          {bill && (
+            <div className="mt-3">
+              <p className="text-xs font-bold uppercase text-stone-500">Ship to</p>
+              <p>{a.name || o.name}, {a.line1}{a.line2 ? `, ${a.line2}` : ""}, {a.city}, {a.state} {a.pincode}</p>
+            </div>
+          )}
         </div>
         {registered && (
           <div className="text-right">

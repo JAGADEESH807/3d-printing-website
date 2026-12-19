@@ -6,7 +6,9 @@ import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { formatINR } from "@/lib/pricing";
 import { computeTotals, type PromoCheck } from "@/lib/totals";
-import { indianStates, type ShippingSettings } from "@/lib/types";
+import type { ShippingSettings } from "@/lib/types";
+import { formatAddress, type Address } from "@/lib/address";
+import { AddressFields } from "./account/AddressFields";
 import { ProductImage } from "./ProductImage";
 import { openRazorpay } from "./razorpay-checkout";
 
@@ -30,7 +32,9 @@ export function CheckoutForm({
   storeName,
   options,
   quote,
+  account,
 }: {
+  account?: { name: string; phone: string; email: string; addresses: Address[] };
   mode: "cart" | "quote";
   shipping: ShippingSettings;
   storeName: string;
@@ -45,7 +49,14 @@ export function CheckoutForm({
   const [promoInput, setPromoInput] = useState("");
   const [promo, setPromo] = useState<(PromoCheck & { code: string }) | null>(null);
   const [checkingPromo, setCheckingPromo] = useState(false);
-  const [wantsGst, setWantsGst] = useState(false);
+  const saved = account?.addresses ?? [];
+  const defShip = saved.find((a) => a.isDefaultShipping) ?? saved[0];
+  const defBill = saved.find((a) => a.isDefaultBilling);
+  const [shipChoice, setShipChoice] = useState<string>(defShip?.id ?? "new");
+  const [billSame, setBillSame] = useState(!defBill || defBill.id === defShip?.id);
+  const [billChoice, setBillChoice] = useState<string>(defBill?.id ?? saved[0]?.id ?? "new");
+  const contactName = account?.name || quote?.name || "";
+  const contactPhone = account?.phone || quote?.phone || "";
   const codPossible =
     mode === "cart" && shipping.codEnabled && items.length > 0 && items.every((i) => i.codAvailable !== false);
   const methods: { id: Method; title: string; text: string; badge?: string }[] = [
@@ -89,14 +100,27 @@ export function CheckoutForm({
     e.preventDefault();
     setError("");
     const f = new FormData(e.currentTarget);
+    const read = (prefix: string): Partial<Address> => ({
+      name: String(f.get(`${prefix}name`) ?? ""),
+      phone: String(f.get(`${prefix}phone`) ?? ""),
+      company: String(f.get(`${prefix}company`) ?? ""),
+      gstin: String(f.get(`${prefix}gstin`) ?? ""),
+      line1: String(f.get(`${prefix}line1`) ?? ""),
+      line2: String(f.get(`${prefix}line2`) ?? ""),
+      city: String(f.get(`${prefix}city`) ?? ""),
+      state: String(f.get(`${prefix}state`) ?? ""),
+      pincode: String(f.get(`${prefix}pincode`) ?? ""),
+    });
+    const shipping = shipChoice === "new" ? { address: read("ship_"), save: f.get("ship_save") === "on" } : { id: shipChoice };
+    const billing = billSame ? { same: true } : billChoice === "new" ? { address: read("bill_"), save: f.get("bill_save") === "on" } : { id: billChoice };
     const payload = {
       items: mode === "cart" ? items.map((i) => ({ productId: i.productId, colour: i.colour, personalisation: i.personalisation, quantity: i.quantity })) : undefined,
       quote: mode === "quote" && quote ? { reference: quote.reference, token: quote.token } : undefined,
       name: f.get("name"),
       phone: f.get("phone"),
       email: f.get("email"),
-      address: { line1: f.get("line1"), line2: f.get("line2"), city: f.get("city"), state: f.get("state"), pincode: f.get("pincode") },
-      gstin: wantsGst ? f.get("gstin") : "",
+      shipping,
+      billing,
       promoCode: promo?.ok ? promo.code : "",
       paymentMethod: method,
       notes: f.get("notes"),
@@ -142,30 +166,37 @@ export function CheckoutForm({
         <section className="rounded-3xl bg-white p-6 ring-1 ring-stone-200">
           <h2 className="flex items-center gap-2 text-lg font-bold"><Step n={1} /> Contact</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <input name="name" required autoComplete="name" placeholder="Full name" defaultValue={quote?.name} className={input} />
-            <input name="phone" required type="tel" inputMode="numeric" autoComplete="tel-national" pattern="[6-9][0-9]{9}" title="10-digit mobile number" placeholder="Mobile (WhatsApp)" defaultValue={quote?.phone} className={input} />
-            <input name="email" type="email" autoComplete="email" placeholder="Email for invoice (optional)" defaultValue={quote?.email} className={`${input} sm:col-span-2`} />
+            <input name="name" required autoComplete="name" placeholder="Full name" defaultValue={contactName} className={input} />
+            <input name="phone" required type="tel" inputMode="numeric" autoComplete="tel-national" pattern="[6-9][0-9]{9}" title="10-digit mobile number" placeholder="Mobile (WhatsApp)" defaultValue={contactPhone} className={input} />
+            <input name="email" type="email" autoComplete="email" placeholder="Email for invoice (optional)" defaultValue={account?.email || quote?.email} className={`${input} sm:col-span-2`} />
           </div>
         </section>
 
         <section className="rounded-3xl bg-white p-6 ring-1 ring-stone-200">
           <h2 className="flex items-center gap-2 text-lg font-bold"><Step n={2} /> Delivery address</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <input name="line1" required autoComplete="address-line1" placeholder="House no., building, street" className={`${input} sm:col-span-2`} />
-            <input name="line2" autoComplete="address-line2" placeholder="Area, landmark (optional)" className={`${input} sm:col-span-2`} />
-            <input name="city" required autoComplete="address-level2" placeholder="City" className={input} />
-            <input name="pincode" required inputMode="numeric" autoComplete="postal-code" pattern="[1-9][0-9]{5}" title="6-digit PIN code" placeholder="PIN code" defaultValue={quote?.pincode} className={input} />
-            <select name="state" required defaultValue="" autoComplete="address-level1" className={`${input} sm:col-span-2`}>
-              <option value="" disabled>State</option>
-              {indianStates.map((s) => <option key={s}>{s}</option>)}
-            </select>
-          </div>
-          <label className="mt-4 flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={wantsGst} onChange={(e) => setWantsGst(e.target.checked)} />
-            Add my business GSTIN to the invoice
+          <AddressPicker name="ship" saved={saved} choice={shipChoice} onChoose={setShipChoice} />
+          {shipChoice === "new" && (
+            <div className="mt-3">
+              <AddressFields prefix="ship_" value={{ name: contactName, phone: contactPhone, pincode: quote?.pincode ?? "" }} />
+              {account && <SaveBox name="ship_save" />}
+            </div>
+          )}
+
+          <label className="mt-5 flex items-center gap-2 text-sm font-medium">
+            <input type="checkbox" checked={billSame} onChange={(e) => setBillSame(e.target.checked)} className="h-4 w-4 accent-orange-600" />
+            Billing address is the same as delivery
           </label>
-          {wantsGst && (
-            <input name="gstin" required placeholder="GSTIN (15 characters)" maxLength={15} pattern="[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][1-9A-Za-z][Zz][0-9A-Za-z]" className={`${input} mt-3 uppercase`} />
+          {!billSame && (
+            <div className="mt-3 rounded-2xl bg-stone-50 p-4">
+              <p className="mb-2 text-sm font-semibold">Billing address <span className="font-normal text-stone-500">(add your company and GSTIN here for a business invoice)</span></p>
+              <AddressPicker name="bill" saved={saved} choice={billChoice} onChoose={setBillChoice} />
+              {billChoice === "new" && (
+                <div className="mt-3">
+                  <AddressFields prefix="bill_" business value={{ name: contactName, phone: contactPhone }} />
+                  {account && <SaveBox name="bill_save" />}
+                </div>
+              )}
+            </div>
           )}
           <textarea name="notes" rows={2} maxLength={500} placeholder="Delivery notes (optional)" className={`${input} mt-3`} />
         </section>
@@ -270,6 +301,37 @@ export function CheckoutForm({
         </p>
       </aside>
     </form>
+  );
+}
+
+function AddressPicker({ name, saved, choice, onChoose }: { name: string; saved: Address[]; choice: string; onChoose: (id: string) => void }) {
+  if (!saved.length) return null;
+  return (
+    <div className="mt-4 space-y-2" role="radiogroup" aria-label={name === "ship" ? "Delivery address" : "Billing address"}>
+      {saved.map((a) => (
+        <label key={a.id} className={`flex cursor-pointer gap-3 rounded-2xl p-3 text-sm ring-1 transition ${choice === a.id ? "bg-orange-50 ring-2 ring-brand" : "bg-white ring-stone-200 hover:ring-stone-400"}`}>
+          <input type="radio" name={`${name}_choice`} checked={choice === a.id} onChange={() => onChoose(a.id!)} className="mt-1 accent-orange-600" />
+          <span>
+            <span className="font-semibold">{a.label || a.name}</span>
+            <span className="text-stone-500"> · {a.label ? `${a.name}, ` : ""}+91 {a.phone}</span>
+            <span className="block text-stone-600">{formatAddress(a)}</span>
+            {a.gstin && <span className="block text-stone-600">GSTIN {a.gstin}</span>}
+          </span>
+        </label>
+      ))}
+      <label className={`flex cursor-pointer items-center gap-3 rounded-2xl p-3 text-sm ring-1 ${choice === "new" ? "bg-orange-50 ring-2 ring-brand" : "bg-white ring-stone-200 hover:ring-stone-400"}`}>
+        <input type="radio" name={`${name}_choice`} checked={choice === "new"} onChange={() => onChoose("new")} className="accent-orange-600" />
+        <span className="font-semibold">+ Use a new address</span>
+      </label>
+    </div>
+  );
+}
+
+function SaveBox({ name }: { name: string }) {
+  return (
+    <label className="mt-3 flex items-center gap-2 text-sm text-stone-700">
+      <input type="checkbox" name={name} defaultChecked className="h-4 w-4 accent-orange-600" /> Save this address for next time
+    </label>
   );
 }
 

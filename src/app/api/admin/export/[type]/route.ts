@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { formatAddress } from "@/lib/address";
 import { requireAdmin } from "@/lib/admin-auth";
 import { readSettings } from "@/lib/db/catalog";
 import { fetchOrders, isSale } from "@/lib/db/reports";
@@ -34,9 +35,9 @@ export async function GET(request: Request, ctx: RouteContext<"/api/admin/export
   if (type === "orders" || type === "gst" || type === "order-items") {
     const orders = await fetchOrders(from, to);
     if (type === "orders") {
-      rows = [["Order number", "Date (IST)", "Source", "Customer", "Phone", "Email", "Address", "City", "State", "PIN", "GSTIN", "Items total", "Discount", "Promo code", "Shipping", "COD fee", "Total", "GST included", "Payment method", "Payment status", "Status", "Courier", "Tracking number", "Razorpay payment ID"]];
+      rows = [["Order number", "Date (IST)", "Source", "Customer", "Phone", "Email", "Address", "City", "State", "PIN", "GSTIN", "Items total", "Discount", "Promo code", "Shipping", "COD fee", "Total", "GST included", "Payment method", "Payment status", "Status", "Courier", "Tracking number", "Razorpay payment ID", "Billing address"]];
       for (const o of orders)
-        rows.push([o.order_number, ist(o.created_at), o.source, o.name, o.phone, o.email, [o.address?.line1, o.address?.line2].filter(Boolean).join(", "), o.address?.city, o.address?.state, o.address?.pincode, o.gstin, o.items_total, o.discount, o.promo_code, o.shipping, o.cod_fee, o.total, o.gst_amount, o.payment_method, o.payment_status, o.status, o.courier, o.tracking_number, o.razorpay_payment_id]);
+        rows.push([o.order_number, ist(o.created_at), o.source, o.name, o.phone, o.email, [o.address?.line1, o.address?.line2].filter(Boolean).join(", "), o.address?.city, o.address?.state, o.address?.pincode, o.gstin, o.items_total, o.discount, o.promo_code, o.shipping, o.cod_fee, o.total, o.gst_amount, o.payment_method, o.payment_status, o.status, o.courier, o.tracking_number, o.razorpay_payment_id, o.billing_address ? formatAddress(o.billing_address) : "Same as delivery"]);
     } else if (type === "gst") {
       const settings = await readSettings();
       const rate = settings.pricing.gstRate;

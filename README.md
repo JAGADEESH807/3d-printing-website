@@ -44,6 +44,21 @@ Sign in with `ADMIN_PASSWORD`. Everything below is edited there, with no code ch
 | Reports and exports | Sales, GST, discounts, shipping, COD outstanding, refunds, abandoned checkouts, sales by day, category, state, payment method, promo and product, customer and quote funnel; CSV exports for orders, order items, GST (CGST/SGST/IGST), customers, quotes and products |
 | Settings and pricing | Custom print pricing (machine rate, setup fee, minimum, GST, bulk discounts, build volume), materials and their rates, shipping and COD, business details, UPI ID, announcement bar, shop categories |
 
+## Customer accounts (sign in before checkout)
+
+Customers sign in with Google or email and password, then add their name and mobile number once.
+Checkout and quote payment pages need a signed-in customer. Delivery and billing addresses are saved
+for next time, and customers see their orders and quotes at `/account`.
+
+In Supabase, under **Authentication**:
+1. **URL Configuration**: set Site URL to your site (for now `http://localhost:3100`) and add
+   `http://localhost:3100/**` and later `https://your-domain/**` to Redirect URLs.
+2. **Sign In / Providers > Google**: turn it on and paste a Google OAuth client ID and secret
+   (Google Cloud Console > APIs and Services > Credentials > OAuth client ID, type Web application,
+   authorised redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`).
+3. **Emails**: the built-in sender is limited to a few emails an hour. Add your own SMTP sender
+   (for example Resend or Brevo) before launch so confirmation and password reset emails always arrive.
+
 ## Payments
 
 - **Razorpay (cards, UPI, net banking, wallets):** add `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` to `.env.local`.

@@ -231,6 +231,41 @@ alter table public.quote_requests add constraint quote_requests_status_check
 create index if not exists quote_requests_created_at_idx on public.quote_requests (created_at desc);
 
 -------------------------------------------------------------------------------
+-- Customer accounts (Supabase Auth: Google or email) and saved addresses
+-------------------------------------------------------------------------------
+create table if not exists public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  name text,
+  phone text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.addresses (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  label text,
+  name text not null,
+  phone text not null,
+  line1 text not null,
+  line2 text,
+  city text not null,
+  state text not null,
+  pincode text not null,
+  gstin text,
+  company text,
+  is_default_shipping boolean not null default false,
+  is_default_billing boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists addresses_user_idx on public.addresses (user_id);
+
+alter table public.orders add column if not exists user_id uuid references auth.users (id) on delete set null;
+alter table public.orders add column if not exists billing_address jsonb;
+create index if not exists orders_user_idx on public.orders (user_id, created_at desc);
+alter table public.quote_requests add column if not exists user_id uuid references auth.users (id) on delete set null;
+
+-------------------------------------------------------------------------------
 -- Helpers
 -------------------------------------------------------------------------------
 -- Atomically count a promo code use, respecting its usage limit.
@@ -260,6 +295,8 @@ alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
 alter table public.order_events enable row level security;
 alter table public.quote_requests enable row level security;
+alter table public.profiles enable row level security;
+alter table public.addresses enable row level security;
 revoke execute on function public.use_promo_code(text) from public, anon, authenticated;
 
 -------------------------------------------------------------------------------

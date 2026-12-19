@@ -1,6 +1,7 @@
 import { readMaterials } from "@/lib/db/catalog";
 import { ACCEPTED_EXTENSIONS, fileExtension } from "@/lib/model";
 import { getServerSupabase, MODELS_BUCKET } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/supabase/auth-server";
 
 const str = (v: unknown, max = 500) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -59,6 +60,7 @@ export async function POST(request: Request) {
     volume_cm3: num(body.volumeCm3),
     size_mm: size ? { x: num(size.x), y: num(size.y), z: num(size.z) } : null,
     estimate_total: num(body.estimateTotal),
+    user_id: (await getCurrentUser())?.id ?? null,
   };
 
   const supabase = getServerSupabase();

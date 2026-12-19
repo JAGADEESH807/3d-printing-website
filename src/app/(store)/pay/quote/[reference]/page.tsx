@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { authConfigured, getCustomerAccount } from "@/lib/supabase/auth-server";
 import { getSettings } from "@/lib/db/catalog";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { razorpayConfigured } from "@/lib/razorpay";
@@ -56,6 +58,10 @@ async function Content({ params, searchParams }: PageProps<"/pay/quote/[referenc
     );
   }
 
+  const here = `/pay/quote/${q.reference}?t=${token}`;
+  const account = await getCustomerAccount();
+  if (authConfigured() && !account) redirect(`/login?next=${encodeURIComponent(here)}`);
+  if (account && !account.complete) redirect(`/account/details?next=${encodeURIComponent(here)}`);
   const online = razorpayConfigured();
   const upi = Boolean(settings.business.upiId);
   const label = `Custom print: ${q.file_name ?? q.reference} (${String(q.material).toUpperCase()}${q.colour ? `, ${q.colour}` : ""}, qty ${q.quantity})`;
@@ -76,6 +82,7 @@ async function Content({ params, searchParams }: PageProps<"/pay/quote/[referenc
         shipping={settings.shipping}
         storeName={settings.business.name}
         options={{ online, upi, manual: !online && !upi }}
+        account={account ? { name: account.name, phone: account.phone, email: account.email, addresses: account.addresses } : undefined}
         quote={{ reference: q.reference, token, label, price: q.final_price, shippingCharge: q.shipping_charge ?? 0, name: q.name, phone: q.phone, email: q.email ?? "", pincode: q.pincode }}
       />
     </>
