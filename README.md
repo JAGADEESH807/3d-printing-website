@@ -3,7 +3,7 @@
 Website for a 3D printing business in Bengaluru: an instant quote for custom models and a shop for ready-made prints.
 Built with Next.js 16, TypeScript, Tailwind CSS and three.js.
 
-> The brand name **PrintStudio** is a placeholder. Change it in `src/config/site.ts` and it updates everywhere.
+> Brand: **AddiCraft**, a brand of **The Modern Monk Enterprises**. Change the name, legal name and logo in Admin > Settings > Business details (defaults in `src/config/defaults.ts`).
 
 ## Run it on your computer
 

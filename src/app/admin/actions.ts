@@ -174,6 +174,8 @@ export async function saveSettings(_prev: ActionState, f: FormData): Promise<Act
   const next: StoreSettings = {
     business: {
       name: str(f, "name", 80) || current.business.name,
+      legalName: str(f, "legalName", 120),
+      logoUrl: /^(https?:\/\/|\/)/.test(str(f, "logoUrl", 300)) ? str(f, "logoUrl", 300) : "",
       tagline: str(f, "tagline", 160),
       description: str(f, "description", 300),
       url: str(f, "url", 200) || current.business.url,

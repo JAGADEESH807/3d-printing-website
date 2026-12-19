@@ -3,11 +3,13 @@ import type { Category, Material, Product, StoreSettings } from "@/lib/types";
 /**
  * Default store settings. Everything here can be changed in the admin panel
  * (Admin > Settings) once Supabase is connected; these values are used until then.
- * The business name is a placeholder until the final brand name is chosen.
+ * AddiCraft is a brand of The Modern Monk Enterprises.
  */
 export const defaultSettings: StoreSettings = {
   business: {
-    name: "PrintStudio",
+    name: "AddiCraft",
+    legalName: "The Modern Monk Enterprises",
+    logoUrl: "",
     tagline: "Custom 3D printing in Bengaluru, delivered across India",
     description:
       "Upload your 3D model and get an instant estimate, or shop ready-made 3D printed gifts, decor and parts. FDM printing in PLA, PETG, ABS and TPU from Bengaluru.",

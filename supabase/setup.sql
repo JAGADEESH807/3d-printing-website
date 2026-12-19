@@ -320,3 +320,8 @@ on conflict (id) do nothing;
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('product-media', 'product-media', true, 52428800)
 on conflict (id) do nothing;
+
+-- Rebrand: PrintStudio placeholder -> AddiCraft (The Modern Monk Enterprises). Safe to rerun.
+update public.settings
+   set data = jsonb_set(jsonb_set(data, '{business,name}', '"AddiCraft"'), '{business,legalName}', '"The Modern Monk Enterprises"')
+ where id = 1 and data->'business'->>'name' = 'PrintStudio';

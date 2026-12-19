@@ -1,5 +1,10 @@
 export interface BusinessSettings {
+  /** Brand name shown to customers. */
   name: string;
+  /** Registered legal / GST trade name, shown on invoices and legal lines. */
+  legalName: string;
+  /** Logo image (link or /path). Empty shows the text wordmark. */
+  logoUrl: string;
   tagline: string;
   description: string;
   url: string;

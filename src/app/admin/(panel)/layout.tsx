@@ -11,7 +11,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <aside className="bg-stone-950 text-stone-300 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
         <div className="flex items-center justify-between px-5 py-5">
           <Link href="/admin" className="flex items-center gap-2 font-black text-white">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-orange-500 to-orange-700 text-xs">3D</span>
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-orange-500 to-orange-700 text-xs">A</span>
             Admin
           </Link>
           <Link href="/" className="py-2 text-xs text-stone-400 hover:text-white" target="_blank">View store ↗</Link>

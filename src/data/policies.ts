@@ -18,7 +18,7 @@ export function getPolicies(site: BusinessSettings): Policy[] {
     sections: [
       {
         heading: "About us",
-        body: [`${site.name} is a 3D printing business based in ${site.city}, ${site.state}, India. Contact: ${site.email}, ${site.phone}.`],
+        body: [`${site.name}${site.legalName && site.legalName !== site.name ? `, a brand of ${site.legalName},` : ""} is a 3D printing business based in ${site.city}, ${site.state}, India. Contact: ${site.email}, ${site.phone}.`],
       },
       {
         heading: "Quotes and orders",

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { defaultSettings } from "@/config/defaults";
 import { getSettings } from "@/lib/db/catalog";
 import { getPolicies, policySlugs } from "@/data/policies";
 
@@ -9,12 +11,21 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/policies/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const { business } = await getSettings();
-  const policy = getPolicies(business).find((p) => p.slug === slug);
+  // Titles don't depend on store settings, so use the defaults (keeps metadata static).
+  const policy = getPolicies(defaultSettings.business).find((p) => p.slug === slug);
   return policy ? { title: policy.title } : {};
 }
 
-export default async function PolicyPage({ params }: PageProps<"/policies/[slug]">) {
+export default function PolicyPage({ params }: PageProps<"/policies/[slug]">) {
+  // Suspense keeps the page working when it is regenerated after a settings save.
+  return (
+    <Suspense fallback={<div className="mx-auto min-h-[60vh] max-w-3xl px-4 py-12" />}>
+      <PolicyContent params={params} />
+    </Suspense>
+  );
+}
+
+async function PolicyContent({ params }: { params: PageProps<"/policies/[slug]">["params"] }) {
   const { slug } = await params;
   const { business } = await getSettings();
   const policy = getPolicies(business).find((p) => p.slug === slug);

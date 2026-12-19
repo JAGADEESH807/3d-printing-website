@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { BrandMark } from "@/components/BrandMark";
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/admin-auth";
 import { loadOrder } from "@/lib/db/orders";
@@ -37,7 +38,8 @@ async function Invoice({ params }: { params: Promise<{ id: string }> }) {
       <div className="mb-6 flex justify-end print:hidden"><PrintButton /></div>
       <header className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-stone-900 pb-4">
         <div>
-          <p className="text-2xl font-black">{b.name}</p>
+          <div className="text-2xl font-black"><BrandMark name={b.name} logoUrl={b.logoUrl} size="lg" /></div>
+          {b.legalName && b.legalName !== b.name && <p className="mt-1 font-semibold">{b.legalName}</p>}
           <p className="text-stone-600">{b.address || `${b.city}, ${b.state}`}</p>
           <p className="text-stone-600">{b.phone}{b.email ? ` · ${b.email}` : ""}</p>
           {registered && <p className="font-semibold">GSTIN {b.gstin}</p>}

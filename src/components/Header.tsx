@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart";
 import { getAuthBrowser } from "@/lib/supabase/auth-browser";
+import { BrandMark } from "@/components/BrandMark";
 
 /** Whether a customer is signed in (from the local session; the server re-checks on every protected page). */
 function useSignedIn() {
@@ -26,7 +27,7 @@ const nav = [
   { href: "/track", label: "Track order" },
 ];
 
-export function Header({ name, announcement }: { name: string; announcement: string }) {
+export function Header({ name, announcement, logoUrl }: { name: string; announcement: string; logoUrl?: string }) {
   const [open, setOpen] = useState(false);
   const { count, ready } = useCart();
   const signedIn = useSignedIn();
@@ -38,10 +39,7 @@ export function Header({ name, announcement }: { name: string; announcement: str
       <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
           <Link href="/" className="flex items-center gap-2 text-lg font-black tracking-tight">
-            <span aria-hidden className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-orange-500 to-orange-700 text-sm text-white shadow-sm">
-              3D
-            </span>
-            {name}
+            <BrandMark name={name} logoUrl={logoUrl} />
           </Link>
           <nav className="hidden items-center gap-6 text-sm font-medium lg:flex">
             {nav.map((item) => (

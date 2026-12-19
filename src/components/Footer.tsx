@@ -1,12 +1,13 @@
 import Link from "next/link";
 import type { BusinessSettings } from "@/lib/types";
+import { BrandMark } from "@/components/BrandMark";
 
 export function Footer({ business }: { business: BusinessSettings }) {
   return (
     <footer className="mt-24 bg-stone-950 text-stone-300">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:grid-cols-2 lg:grid-cols-5">
         <div className="lg:col-span-2">
-          <p className="text-xl font-black text-white">{business.name}</p>
+          <div className="text-xl font-black"><BrandMark name={business.name} logoUrl={business.logoUrl} dark /></div>
           <p className="mt-2 max-w-sm text-sm">{business.tagline}</p>
           <p className="mt-4 text-sm">{business.address}</p>
           <div className="mt-4 flex gap-3 text-sm">
@@ -46,7 +47,7 @@ export function Footer({ business }: { business: BusinessSettings }) {
       </div>
       <div className="border-t border-stone-800">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-5 text-xs text-stone-500 sm:flex-row">
-          <p>© {business.name}. Prices in Indian rupees, all taxes included.</p>
+          <p>© {business.name}{business.legalName && business.legalName !== business.name ? `, a brand of ${business.legalName}` : ""}. Prices in Indian rupees, all taxes included.</p>
           <p className="flex items-center gap-2">
             Secure payments:
             <span className="rounded bg-stone-800 px-2 py-0.5 text-stone-300">UPI</span>
