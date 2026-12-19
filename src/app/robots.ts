@@ -1,6 +1,10 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/config/site";
+import { getSettings } from "@/lib/db/catalog";
 
-export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: "*", allow: "/", disallow: "/api/" }, sitemap: `${site.url}/sitemap.xml` };
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const { business } = await getSettings();
+  return {
+    rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/admin/", "/order/", "/pay/", "/checkout", "/cart"] },
+    sitemap: `${business.url}/sitemap.xml`,
+  };
 }

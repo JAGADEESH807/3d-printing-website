@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type * as THREE from "three";
-import { materials, infillOptions, type MaterialId } from "@/config/pricing";
-import { site, whatsappLink } from "@/config/site";
-import { estimatePrice, formatINR } from "@/lib/pricing";
+import { estimatePrice, formatINR, infillOptions } from "@/lib/pricing";
+import type { Material, PricingSettings } from "@/lib/types";
+import { waLink } from "@/lib/utils";
 import {
   ACCEPTED_EXTENSIONS,
   MAX_FILE_MB,
@@ -15,6 +15,7 @@ import {
   loadModel,
   type ModelInfo,
 } from "@/lib/model";
+import { getBrowserSupabase } from "@/lib/supabase/browser";
 import { ModelViewer } from "./ModelViewer";
 
 const colourSwatches: Record<string, string> = {
@@ -24,26 +25,42 @@ const colourSwatches: Record<string, string> = {
 
 type Status = "idle" | "loading" | "ready" | "error";
 
-export function QuoteForm() {
+export function QuoteForm({
+  materials,
+  pricing,
+  buildVolumeMm,
+  storeName,
+  whatsapp,
+}: {
+  materials: Material[];
+  pricing: PricingSettings;
+  buildVolumeMm: { x: number; y: number; z: number };
+  storeName: string;
+  whatsapp: string;
+}) {
+  const site = { name: storeName, buildVolumeMm };
+  const whatsappLink = (m: string) => waLink(whatsapp, m);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   const [fileName, setFileName] = useState("");
+  const [file, setFile] = useState<File | null>(null);
   const [object, setObject] = useState<THREE.Object3D | null>(null);
   const [info, setInfo] = useState<ModelInfo | null>(null);
 
-  const [material, setMaterial] = useState<MaterialId>("pla");
-  const [colour, setColour] = useState("White");
+  const [material, setMaterial] = useState<string>(materials[0]?.id ?? "pla");
+  const [colour, setColour] = useState(materials[0]?.colours[0] ?? "White");
   const [infill, setInfill] = useState<number>(infillOptions[1].value);
   const [quantity, setQuantity] = useState(1);
 
   const [submitted, setSubmitted] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [fileReceived, setFileReceived] = useState(false);
 
-  const currentMaterial = materials.find((m) => m.id === material)!;
+  const currentMaterial = materials.find((m) => m.id === material) ?? materials[0];
   const fits = info ? fitsBuildVolume(info.sizeMm, site.buildVolumeMm) : true;
   const estimate = useMemo(
-    () => (info ? estimatePrice({ volumeCm3: info.volumeCm3, material, infill, quantity }) : null),
-    [info, material, infill, quantity],
+    () => (info && currentMaterial ? estimatePrice({ volumeCm3: info.volumeCm3, material: currentMaterial, infill, quantity, pricing }) : null),
+    [info, currentMaterial, infill, quantity, pricing],
   );
 
   async function onFile(file: File | undefined) {
@@ -62,6 +79,7 @@ export function QuoteForm() {
     }
     setStatus("loading");
     setFileName(file.name);
+    setFile(file);
     try {
       const obj = await loadModel(file);
       const modelInfo = analyseModel(obj);
@@ -75,7 +93,7 @@ export function QuoteForm() {
     }
   }
 
-  function onMaterialChange(id: MaterialId) {
+  function onMaterialChange(id: string) {
     setMaterial(id);
     const m = materials.find((x) => x.id === id)!;
     if (!m.colours.includes(colour)) setColour(m.colours[0]);
@@ -109,6 +127,24 @@ export function QuoteForm() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Something went wrong");
+
+      // Upload the model straight to storage with the one-time URL from the server.
+      let received = false;
+      const supabase = getBrowserSupabase();
+      if (data.upload && supabase && file) {
+        const { error: uploadError } = await supabase.storage
+          .from("models")
+          .uploadToSignedUrl(data.upload.path, data.upload.token, file);
+        if (!uploadError) {
+          const confirm = await fetch("/api/quote/confirm", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ reference: data.reference }),
+          });
+          received = confirm.ok && (await confirm.json()).ok === true;
+        }
+      }
+      setFileReceived(received);
       setSubmitted(data.reference);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
@@ -226,14 +262,14 @@ export function QuoteForm() {
           {estimate ? (
             <>
               <p className="mt-1 text-4xl font-bold">{formatINR(estimate.total)}</p>
-              <p className="text-sm text-stone-400">incl. 18% GST · shipping confirmed after file check</p>
+              <p className="text-sm text-stone-400">{pricing.gstRate > 0 ? `incl. ${Math.round(pricing.gstRate * 100)}% GST · ` : ""}shipping confirmed after file check</p>
               <dl className="mt-4 space-y-1 text-sm">
                 <div className="flex justify-between"><dt>Material</dt><dd>{formatINR(estimate.materialCost)}</dd></div>
                 <div className="flex justify-between"><dt>Machine time (~{fmt(estimate.hoursPerPart * quantity)} h)</dt><dd>{formatINR(estimate.machineCost)}</dd></div>
                 <div className="flex justify-between"><dt>Setup and file check</dt><dd>{formatINR(estimate.setupFee)}</dd></div>
                 {estimate.discount > 0 && <div className="flex justify-between text-green-400"><dt>Bulk discount</dt><dd>-{formatINR(estimate.discount)}</dd></div>}
                 {estimate.minimumApplied && <div className="text-amber-300">Minimum order value applied</div>}
-                <div className="flex justify-between"><dt>GST</dt><dd>{formatINR(estimate.gst)}</dd></div>
+                {estimate.gst > 0 && <div className="flex justify-between"><dt>GST</dt><dd>{formatINR(estimate.gst)}</dd></div>}
               </dl>
             </>
           ) : (
@@ -244,17 +280,24 @@ export function QuoteForm() {
         {submitted ? (
           <div className="rounded-2xl border border-green-200 bg-green-50 p-5" role="status">
             <p className="font-semibold text-green-800">Request received. Reference {submitted}</p>
-            <p className="mt-1 text-sm text-green-800">
-              We&apos;ll check your file and send the final price, shipping and delivery date on WhatsApp. To share the
-              file now, send it with your reference number:
-            </p>
+            {fileReceived ? (
+              <p className="mt-1 text-sm text-green-800">
+                We have your file. We&apos;ll check it and send the final price, shipping and delivery date on WhatsApp,
+                usually within one working day. Questions? Message us with your reference number:
+              </p>
+            ) : (
+              <p className="mt-1 text-sm text-green-800">
+                We&apos;ll check your file and send the final price, shipping and delivery date on WhatsApp. Please send
+                the file to us with your reference number:
+              </p>
+            )}
             <a
-              href={whatsappLink(`Hi ${site.name}, here is the file for quote ${submitted} (${fileName}).`)}
+              href={whatsappLink(fileReceived ? `Hi ${site.name}, about my quote ${submitted}.` : `Hi ${site.name}, here is the file for quote ${submitted} (${fileName}).`)}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-3 inline-block rounded-full bg-[#25D366] px-4 py-2 text-sm font-semibold text-white"
             >
-              Send file on WhatsApp
+              {fileReceived ? "Message us on WhatsApp" : "Send file on WhatsApp"}
             </a>
           </div>
         ) : (
@@ -269,7 +312,7 @@ export function QuoteForm() {
             <input name="pincode" required inputMode="numeric" pattern="[1-9][0-9]{5}" placeholder="Delivery PIN code" className="w-full rounded-lg border border-stone-300 p-2" />
             <textarea name="notes" rows={3} placeholder="Anything we should know? (deadline, finish, use)" className="w-full rounded-lg border border-stone-300 p-2" />
             <label className="flex items-start gap-2 text-xs text-stone-600">
-              <input name="consent" type="checkbox" required className="mt-0.5" />
+              <input name="consent" type="checkbox" required className="mt-0.5 h-5 w-5 shrink-0 accent-orange-600" />
               <span>
                 I agree that {site.name} may use my details and file only to quote and fulfil this order, as described in
                 the <Link href="/policies/privacy" className="underline">privacy policy</Link>.

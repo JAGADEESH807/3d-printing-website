@@ -1,0 +1,7 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 800'><defs><linearGradient id='bg' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#e0e7ff'/><stop offset='1' stop-color='#c7d2fe'/></linearGradient><linearGradient id='sh' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#000' stop-opacity='.18'/><stop offset='1' stop-color='#000' stop-opacity='0'/></linearGradient><pattern id='layers' width='8' height='8' patternUnits='userSpaceOnUse'><path d='M0 7.5h8' stroke='#000' stroke-opacity='.06'/></pattern></defs><rect width='800' height='800' fill='url(#bg)'/><ellipse cx='400' cy='660' rx='250' ry='34' fill='#000' opacity='.12'/>
+<g fill='#e2e8f0' stroke='#94a3b8' stroke-width='6'><ellipse cx='400' cy='500' rx='140' ry='130'/><circle cx='400' cy='290' r='120'/></g>
+<ellipse cx='400' cy='295' rx='85' ry='70' fill='#1e293b'/><ellipse cx='370' cy='270' rx='22' ry='14' fill='#fff' opacity='.6'/>
+<path d='M330 470 h140 l-15 110 h-110z' fill='#f97316'/>
+<g fill='#16a34a'><ellipse cx='370' cy='440' rx='26' ry='48' transform='rotate(-25 370 440)'/><ellipse cx='400' cy='425' rx='26' ry='55'/><ellipse cx='432' cy='440' rx='26' ry='48' transform='rotate(25 432 440)'/></g>
+<rect x='250' y='160' width='300' height='480' fill='url(#layers)'/>
+</svg>
