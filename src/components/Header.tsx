@@ -28,7 +28,7 @@ const nav = [
   { href: "/track", label: "Track order" },
 ];
 
-export function Header({ name, announcement, logoUrl }: { name: string; announcement: string; logoUrl?: string }) {
+export function Header({ name, announcement, logoUrl, tagline }: { name: string; announcement: string; logoUrl?: string; tagline?: string }) {
   const [open, setOpen] = useState(false);
   const { count, ready } = useCart();
   const signedIn = useSignedIn();
@@ -75,8 +75,14 @@ export function Header({ name, announcement, logoUrl }: { name: string; announce
       )}
       <header className={`sticky top-0 z-40 border-b backdrop-blur-xl transition-all duration-300 ${scrolled || open ? "border-stone-200/80 bg-white/85 shadow-[0_8px_30px_-12px_rgb(28_25_23/0.15)]" : "border-transparent bg-white/60"}`}>
         <div className={`mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 transition-all duration-300 ${scrolled ? "h-16" : "h-16 sm:h-20"}`}>
-          <Link href="/" className="flex min-w-0 shrink items-center gap-3 text-lg font-black tracking-tight sm:text-2xl">
+          <Link href="/" className="flex min-w-0 shrink flex-col items-start text-lg font-black tracking-tight sm:text-2xl">
             <BrandMark name={name} logoUrl={logoUrl} />
+            {/* Tagline sits under the wordmark, past the cube icon (about 1.15x the logo height). */}
+            {tagline && (
+              <span className="-mt-0.5 whitespace-nowrap pl-[2.3rem] text-[9px] font-semibold italic tracking-wide text-stone-500 min-[360px]:pl-[2.85rem] min-[360px]:text-[10px] min-[390px]:pl-[3.1rem] sm:pl-[3.42rem] sm:text-[11px] lg:pl-[3.7rem]">
+                {tagline}
+              </span>
+            )}
           </Link>
           <nav className="hidden items-center gap-1 rounded-full border border-stone-200/80 bg-white/70 p-1 text-sm font-medium shadow-sm lg:flex">
             {nav.map((item) => (
