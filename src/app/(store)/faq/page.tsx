@@ -17,7 +17,7 @@ export default async function FaqPage() {
     { q: "How long does it take?", a: `Ready-made items are dispatched in ${shipping.dispatchDays}. For custom prints we share the delivery date with your final quote, usually 3 to 7 days depending on size and quantity.` },
     { q: "How much is shipping?", a: `Shop orders above ₹${shipping.freeShippingAbove} ship free. Below that, shipping is ₹${shipping.flatRate}. Shipping for custom prints depends on size and weight and is confirmed with your quote.` },
     { q: "Do you offer cash on delivery?", a: shipping.codEnabled ? `Yes, on most shop items for orders up to ₹${shipping.codMaxOrder}, with a ₹${shipping.codFee} COD fee. Custom prints need advance payment.` : "Not at the moment. You can pay by UPI, card or net banking." },
-    { q: "Can I get a GST invoice?", a: "Yes. Every order comes with a GST invoice. Add your GSTIN at checkout to claim input tax credit." },
+    { q: "Do I get an invoice?", a: "Yes. Every order comes with an invoice. Add your GSTIN at checkout and it is printed on the invoice." },
     { q: "What if my print arrives damaged?", a: "Send us photos within 48 hours of delivery and we'll reprint and reship it free, or refund you." },
     { q: "Is my design kept private?", a: "Yes. We use your file only to quote and print your order, never share it, and delete it 90 days after delivery." },
     { q: "Do you do bulk orders?", a: "Yes, from 10 to 1,000+ parts, with quantity discounts applied automatically in the instant quote." },

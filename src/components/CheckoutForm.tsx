@@ -162,7 +162,7 @@ export function CheckoutForm({
           </div>
           <label className="mt-4 flex items-center gap-2 text-sm">
             <input type="checkbox" checked={wantsGst} onChange={(e) => setWantsGst(e.target.checked)} />
-            I need a GST invoice for my business
+            Add my business GSTIN to the invoice
           </label>
           {wantsGst && (
             <input name="gstin" required placeholder="GSTIN (15 characters)" maxLength={15} pattern="[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][1-9A-Za-z][Zz][0-9A-Za-z]" className={`${input} mt-3 uppercase`} />

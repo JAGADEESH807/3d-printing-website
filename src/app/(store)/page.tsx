@@ -19,7 +19,7 @@ const uses = [
 const testimonials = [
   { name: "Rahul, Bengaluru", text: "Uploaded my drone frame at night, had the final price on WhatsApp next morning. Parts fit perfectly." },
   { name: "Priya, Chennai", text: "The name lamp was the best birthday gift. Packed really well and arrived in 3 days." },
-  { name: "Startup founder, Pune", text: "We print enclosure prototypes every sprint. Quick turnaround and proper GST invoices." },
+  { name: "Startup founder, Pune", text: "We print enclosure prototypes every sprint. Quick turnaround and proper invoices." },
 ];
 
 export default async function Home() {
@@ -62,7 +62,7 @@ export default async function Home() {
 
       <section className="border-y border-stone-200 bg-white">
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-4 px-4 py-6 text-sm md:grid-cols-4">
-          {["GST invoice with every order", "Secure UPI and card payments", "Free reprint if it arrives broken", "Shipped across India"].map((t) => (
+          {["Invoice with every order", "Secure UPI and card payments", "Free reprint if it arrives broken", "Shipped across India"].map((t) => (
             <p key={t} className="flex items-center gap-2 font-medium text-stone-700">
               <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-orange-100 text-brand">✓</span>
               {t}
@@ -144,7 +144,7 @@ export default async function Home() {
         <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-orange-500 to-orange-700 px-6 py-12 text-center text-white sm:px-12">
           <h2 className="text-3xl font-black sm:text-4xl">Need 10 or 1,000 parts?</h2>
           <p className="mx-auto mt-3 max-w-2xl text-orange-50">
-            Bulk discounts, GST invoices with input tax credit, and design help for startups, colleges and workshops.
+            Bulk discounts, business invoices, and design help for startups, colleges and workshops.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link href="/quote" className="rounded-full bg-white px-6 py-3 font-semibold text-brand">Upload a file</Link>

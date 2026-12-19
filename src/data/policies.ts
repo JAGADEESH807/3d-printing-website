@@ -59,7 +59,7 @@ export function getPolicies(site: BusinessSettings): Policy[] {
       {
         heading: "Why we use it",
         body: [
-          "To give quotes, print and deliver orders, send order updates on WhatsApp, SMS or email, issue GST invoices, and meet legal requirements. We only send offers if you agree to receive them.",
+          "To give quotes, print and deliver orders, send order updates on WhatsApp, SMS or email, issue invoices, and meet legal requirements. We only send offers if you agree to receive them.",
         ],
       },
       {

@@ -98,7 +98,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
           <ul className="mt-6 space-y-1 text-sm text-stone-600">
             <li>✓ Free shipping on orders above {formatINR(settings.shipping.freeShippingAbove)}</li>
             <li>✓ Free reprint if it arrives broken</li>
-            <li>✓ GST invoice with every order</li>
+            <li>✓ Invoice with every order</li>
           </ul>
         </div>
       </div>

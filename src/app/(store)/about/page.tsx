@@ -17,7 +17,7 @@ export default async function AboutPage() {
         </p>
         <p>
           Every file is checked by a person before it is printed, every part is inspected before it ships, and every order
-          comes with a GST invoice. If something isn&apos;t right, we reprint it.
+          comes with an invoice. If something isn&apos;t right, we reprint it.
         </p>
         <p className="rounded-2xl bg-orange-50 p-4 text-base text-orange-900">
           Placeholder text: replace this with your own story, a photo of your workshop and your printers.

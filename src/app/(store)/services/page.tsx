@@ -25,7 +25,7 @@ export default async function ServicesPage() {
   },
   {
     title: "Bulk and B2B prototyping",
-    text: "Small batches of 10 to 1,000 parts, jigs and fixtures, and product prototypes. GST invoices with your GSTIN for input tax credit.",
+    text: "Small batches of 10 to 1,000 parts, jigs and fixtures, and product prototypes. Business invoices with your company details.",
     cta: { href: "/contact", label: "Request a bulk quote" },
   },
   {
