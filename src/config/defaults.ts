@@ -10,7 +10,7 @@ export const defaultSettings: StoreSettings = {
     name: "AddiCraft",
     legalName: "The Modern Monk Enterprises",
     logoUrl: "",
-    tagline: "Custom 3D printing in Bengaluru, delivered across India",
+    tagline: "3D Printing with Passion",
     description:
       "Upload your 3D model and get an instant estimate, or shop ready-made 3D printed gifts, decor and parts. FDM printing in PLA, PETG, ABS and TPU from Bengaluru.",
     url: "https://example.com",

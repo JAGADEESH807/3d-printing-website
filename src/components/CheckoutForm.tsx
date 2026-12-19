@@ -253,7 +253,7 @@ export function CheckoutForm({
                 </li>
               )}
         </ul>
-        <div className="flex gap-2">
+        <div className="flex scroll-mb-28 gap-2">
           <input
             value={promoInput}
             onChange={(e) => setPromoInput(e.target.value)}

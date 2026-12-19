@@ -325,3 +325,8 @@ on conflict (id) do nothing;
 update public.settings
    set data = jsonb_set(jsonb_set(data, '{business,name}', '"AddiCraft"'), '{business,legalName}', '"The Modern Monk Enterprises"')
  where id = 1 and data->'business'->>'name' = 'PrintStudio';
+
+-- Tagline: replace the old default with "3D Printing with Passion". Safe to rerun.
+update public.settings
+   set data = jsonb_set(data, '{business,tagline}', '"3D Printing with Passion"')
+ where id = 1 and data->'business'->>'tagline' = 'Custom 3D printing in Bengaluru, delivered across India';

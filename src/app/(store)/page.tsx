@@ -24,7 +24,7 @@ const testimonials = [
 
 export default async function Home() {
   const [settings, products, materials] = await Promise.all([getSettings(), getProducts(), getMaterials()]);
-  const { buildVolumeMm: bv, shipping } = settings;
+  const { business, buildVolumeMm: bv, shipping } = settings;
   const featured = (products.filter((p) => p.featured).length ? products.filter((p) => p.featured) : products).slice(0, 4);
 
   return (
@@ -32,7 +32,8 @@ export default async function Home() {
       <section className="relative overflow-hidden bg-gradient-to-b from-orange-50 via-orange-50/40 to-stone-50">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:py-20">
           <div>
-            <h1 className="text-4xl font-black leading-[1.05] tracking-tight sm:text-6xl">
+            {business.tagline && <p className="text-sm font-bold uppercase tracking-[0.2em] text-brand">{business.tagline}</p>}
+            <h1 className="mt-4 text-4xl font-black leading-[1.05] tracking-tight sm:text-6xl">
               Upload your design.
               <span className="block bg-gradient-to-r from-orange-500 to-orange-700 bg-clip-text text-transparent">Get a price in 30 seconds.</span>
             </h1>

@@ -7,7 +7,7 @@ export function Footer({ business }: { business: BusinessSettings }) {
     <footer className="mt-24 bg-stone-950 text-stone-300">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:grid-cols-2 lg:grid-cols-5">
         <div className="lg:col-span-2">
-          <div className="text-xl font-black"><BrandMark name={business.name} logoUrl={business.logoUrl} dark /></div>
+          <div className="text-xl font-black"><BrandMark name={business.name} logoUrl={business.logoUrl} dark size="xl" /></div>
           <p className="mt-2 max-w-sm text-sm">{business.tagline}</p>
           <p className="mt-4 text-sm">{business.address}</p>
           <div className="mt-4 flex gap-3 text-sm">
