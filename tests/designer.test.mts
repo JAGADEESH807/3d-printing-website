@@ -26,6 +26,7 @@ for (const f of DESIGNER_FONTS) {
   fonts.set(f.id, opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength)) as unknown as GlyphFont);
 }
 const font = (id: string) => fonts.get(id) ?? null;
+const fontOf = font;
 const colourOf = (id: string) => defaultColours.find((c) => c.id === id) ?? { name: id, hex: "#888888" };
 
 /** Edges used by exactly two triangles, in opposite directions = closed, oriented surface. */
@@ -141,4 +142,21 @@ test("sanitizeDesign only keeps allowed options", () => {
   assert.equal(design.textMode, "raised");
   assert.equal(design.texts.names, "bA & B/b");
   assert.equal(design.templateVersion, 3);
+});
+
+test("text never touches decorations or the hole, at every hole size", async () => {
+  const wasm = await Module();
+  wasm.setup();
+  for (const t of defaultTemplates) {
+    for (const font of ["classic-script", "script", "rounded-bold", "tall-caps"]) {
+      for (const hole of [4, 5.5, 7]) {
+        const d = { ...defaultDesign(t, 1, defaultColours), font, holeDiameter: hole };
+        const r = buildDesign(wasm, fontOf, t, d);
+        const label = `${t.slug} ${font} hole ${hole}`;
+        // Either it builds cleanly or it says clearly why not.
+        if (!r.ok) assert.ok(r.issues.some((i) => i.level === "error" && /doesn't fit|too long/.test(i.message)), `${label}: ${r.issues.map((i) => i.message).join("; ")}`);
+        else assertWatertight(r.printMesh!.positions, r.printMesh!.indices, label);
+      }
+    }
+  }
 });

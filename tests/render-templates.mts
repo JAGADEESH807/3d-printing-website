@@ -13,7 +13,7 @@ const hex = (id: string) => defaultColours.find((c) => c.id === id)?.hex ?? "#88
 let html = `<body style="display:flex;flex-wrap:wrap;gap:12px;font:12px sans-serif;background:#ddd">`;
 const mode = process.argv[3] ?? "raised";
 for (const t of defaultTemplates) {
-  const d = { ...defaultDesign(t, 1, defaultColours), textMode: mode as any };
+  const d = { ...defaultDesign(t, 1, defaultColours), textMode: mode as any, ...(process.argv[4] ? { font: process.argv[4] } : {}), ...(process.argv[5] ? { holeDiameter: Number(process.argv[5]) } : {}) };
   const r = buildDesign(wasm, (id) => fonts.get(id) as any, t, d);
   let svg = "";
   if (r.ok) {

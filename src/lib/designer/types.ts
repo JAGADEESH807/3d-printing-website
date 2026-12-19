@@ -59,7 +59,8 @@ export interface TemplateConfig {
   thickness: number;
   /** Raised rim around the edge, in the detail colour. */
   border: { enabled: boolean; width: number };
-  keyring: { diameter: number; x: number; y: number; wall: number };
+  /** diameter is the default; customers may choose between min and max (defaults 4 to 7 mm). */
+  keyring: { diameter: number; x: number; y: number; wall: number; min?: number; max?: number };
   textFields: TextFieldConfig[];
   fonts: string[];
   defaultFont: string;
@@ -97,6 +98,8 @@ export interface DesignConfig {
   /** Text, decorations and rim in a second colour. */
   twoColour: boolean;
   scale: number;
+  /** Keyring hole diameter (mm). */
+  holeDiameter?: number;
 }
 
 export interface Occasion {

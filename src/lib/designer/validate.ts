@@ -23,6 +23,8 @@ export function checkTemplate(t: unknown): string[] {
   if (!c.border || typeof c.border.enabled !== "boolean" || !isNum(c.border.width, 0.8, 4)) e.push("border needs enabled (true/false) and width 0.8 to 4 mm.");
   if (!c.keyring || !isNum(c.keyring.diameter, 3, 10) || !isNum(c.keyring.x) || !isNum(c.keyring.y) || !isNum(c.keyring.wall, 1.2, 5))
     e.push("keyring needs diameter (3 to 10), x, y and wall (1.2 to 5) in mm.");
+  if (c.keyring && ((c.keyring.min != null && !isNum(c.keyring.min, 3, 10)) || (c.keyring.max != null && !isNum(c.keyring.max, 3, 12))))
+    e.push("keyring.min and keyring.max (hole sizes customers can pick) must be 3 to 12 mm.");
   if (!Array.isArray(c.textFields) || c.textFields.length > 4) e.push("textFields must be a list of up to 4 fields.");
   else
     c.textFields.forEach((f, i) => {
@@ -88,6 +90,7 @@ export function defaultDesign(t: TemplateConfig, version: number, colours: Desig
     detailColour: pick(t.defaultDetailColour, 1),
     twoColour: true,
     scale: 1,
+    holeDiameter: t.keyring.diameter,
   };
 }
 
@@ -130,10 +133,22 @@ export function sanitizeDesign(raw: unknown, t: TemplateConfig, version: number,
     detailColour: colourOk(d.detailColour) ? d.detailColour : base.detailColour,
     twoColour: typeof d.twoColour === "boolean" ? d.twoColour : base.twoColour,
     scale,
+    holeDiameter: holeLimits(t).clamp(d.holeDiameter),
   };
   if (design.twoColour && design.baseColour === design.detailColour)
     issues.push({ level: "warning", message: "Both colours are the same. Pick a different detail colour, or switch to one colour to save the extra charge." });
   return { design, issues };
+}
+
+/** The keyring hole sizes a customer can choose. */
+export function holeLimits(t: TemplateConfig) {
+  const min = Math.min(t.keyring.min ?? 4, t.keyring.diameter);
+  const max = Math.max(t.keyring.max ?? 7, t.keyring.diameter);
+  return {
+    min,
+    max,
+    clamp: (v: unknown) => (isNum(v) ? Math.min(max, Math.max(min, Math.round(v * 2) / 2)) : t.keyring.diameter),
+  };
 }
 
 /** Price in rupees (GST included), from the template's pricing. */
@@ -147,5 +162,6 @@ export function designSummary(t: TemplateConfig, d: DesignConfig, colours: Desig
   const words = t.textFields.map((f) => d.texts[f.id]?.trim()).filter(Boolean).join(" / ");
   const col = d.twoColour ? `${name(d.baseColour)} with ${name(d.detailColour)}` : name(d.baseColour);
   const font = fontById.get(d.font)?.name ?? d.font;
-  return `"${words}" · ${col} · ${font}, ${d.textMode} text`;
+  const hole = d.holeDiameter && d.holeDiameter !== t.keyring.diameter ? `, ${d.holeDiameter} mm hole` : "";
+  return `"${words}" · ${col} · ${font}, ${d.textMode} text${hole}`;
 }

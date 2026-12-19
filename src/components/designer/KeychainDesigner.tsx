@@ -11,7 +11,7 @@ import { downloadBlob, loadFont, loadManifold } from "@/lib/designer/client";
 import { sha256, to3mf, toStl } from "@/lib/designer/exporters";
 import { DESIGNER_FONTS, fontById, fontUrl } from "@/lib/designer/fonts";
 import { decorationById } from "@/lib/designer/shapes";
-import { allowedDecorations, defaultDesign, designPrice, sanitizeDesign, templateColours } from "@/lib/designer/validate";
+import { allowedDecorations, defaultDesign, designPrice, holeLimits, sanitizeDesign, templateColours } from "@/lib/designer/validate";
 import type { DesignConfig, DesignerCatalog, Issue, TemplateRecord } from "@/lib/designer/types";
 import { DesignerViewer } from "./DesignerViewer";
 
@@ -389,8 +389,8 @@ export function KeychainDesigner({ catalog, initial, admin, dbConnected }: Desig
           <p className="mt-3 text-xs text-stone-500">Printed in PLA. Colours on screen are a close guide.</p>
         </Section>
 
-        {(template.decorations.length > 0 || (template.scale && template.scale.max > template.scale.min)) && (
-          <Section n={6} title="Extras and size">
+        {(
+          <Section n={6} title="Extras, size and hole">
             {template.decorations.map((a) => (
               <div key={a.id} className="mb-4">
                 <p className="mb-2 text-sm font-medium">Decoration: {a.label.toLowerCase()}</p>
@@ -427,6 +427,30 @@ export function KeychainDesigner({ catalog, initial, admin, dbConnected }: Desig
                 />
               </div>
             )}
+            {(() => {
+              const hole = holeLimits(template);
+              if (hole.max <= hole.min) return null;
+              const value = sanitized.design.holeDiameter ?? template.keyring.diameter;
+              return (
+                <div className="mt-4">
+                  <label htmlFor="kc-hole" className="flex justify-between text-sm font-medium">
+                    <span>Keyring hole</span>
+                    <span className="text-stone-500">{value} mm</span>
+                  </label>
+                  <input
+                    id="kc-hole"
+                    type="range"
+                    min={hole.min}
+                    max={hole.max}
+                    step={0.5}
+                    value={value}
+                    onChange={(e) => update({ holeDiameter: Number(e.target.value) })}
+                    className="mt-2 w-full accent-[var(--color-brand)]"
+                  />
+                  <p className="mt-1 text-xs text-stone-500">Bigger holes fit thicker rings and lanyards. Text shrinks a little if it needs room.</p>
+                </div>
+              );
+            })()}
           </Section>
         )}
 

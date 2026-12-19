@@ -73,7 +73,7 @@ export function buildDesign(wasm: ManifoldToplevel, fonts: (id: string) => Glyph
 
     // 1. The body outline, scaled by the customer's size choice.
     const outline = s.t(baseShape(g, t.shape).scale(k));
-    const holeR = t.keyring.diameter / 2;
+    const holeR = (d.holeDiameter ?? t.keyring.diameter) / 2;
     const hx = t.keyring.x * k;
     const hy = t.keyring.y * k;
     const loop = circle(g, holeR + t.keyring.wall, hx, hy, 64);
@@ -82,7 +82,20 @@ export function buildDesign(wasm: ManifoldToplevel, fonts: (id: string) => Glyph
     const holeKeepOut = circle(g, holeR + Math.max(1, t.keyring.wall * 0.6), hx, hy, 48);
     const inner = s.t(outline.offset(-(t.border.enabled ? t.border.width + 0.6 : 0.8), "Round", 2, 48));
 
-    // 2. Text: each field is scaled to fit its safe area.
+    // 2. Decorations.
+    const decoParts: CrossSection[] = [];
+    for (const a of t.decorations) {
+      const id = d.decorations[a.id];
+      if (!id) continue;
+      const cs = placeDecoration(g, id, a.size * k, a.x * k, a.y * k, a.rotation ?? 0);
+      if (cs) decoParts.push(cs);
+    }
+    const deco2d = decoParts.length ? union(g, decoParts) : null;
+
+    // 3. Text: each field is scaled to fit its safe area, then shrunk or slid sideways
+    // until it clears the keyring hole, the decorations and the edge.
+    const decoClear = deco2d ? s.t(deco2d.offset(1.2, "Round", 2, 24)) : null;
+    const allowed = difference(g, decoClear ? difference(g, inner, decoClear) : inner, holeKeepOut);
     const textParts: CrossSection[] = [];
     const capRatio = capHeightRatio(font);
     for (const f of t.textFields) {
@@ -100,15 +113,31 @@ export function buildDesign(wasm: ManifoldToplevel, fonts: (id: string) => Glyph
       const bh = b.max[1] - b.min[1];
       const r = { x: f.region.x * k, y: f.region.y * k, w: f.region.w * k, h: f.region.h * k };
       const capAt10 = capRatio * 10;
-      const factor = Math.min(r.w / bw, r.h / bh, f.maxSize / capAt10);
-      const letterHeight = capAt10 * factor;
-      if (letterHeight < f.minSize - 1e-6) {
+      const fitFactor = Math.min(r.w / bw, r.h / bh, f.maxSize / capAt10);
+      const centred = s.t(raw.translate([-(b.min[0] + b.max[0]) / 2, -(b.min[1] + b.max[1]) / 2]));
+      let placed: CrossSection | null = null;
+      let factor = fitFactor;
+      for (let step = 0; step < 16 && capAt10 * factor >= f.minSize - 1e-6; step++, factor *= 0.95) {
+        const scaled = s.t(centred.scale(factor));
+        const slack = Math.max(0, (r.w - bw * factor) / 2);
+        for (const dx of slack > 0.1 ? [0, slack, -slack, slack / 2, -slack / 2] : [0]) {
+          const candidate = s.t(scaled.translate([r.x + dx, r.y]));
+          if (area(difference(g, candidate, allowed)) < 0.02) {
+            placed = candidate;
+            break;
+          }
+        }
+        if (placed) break;
+      }
+      const letterHeight = capAt10 * (placed ? factor : fitFactor);
+      if (!placed && capAt10 * fitFactor < f.minSize - 1e-6) {
         issues.push({ level: "error", field: f.id, message: `"${value}" is too long to print clearly here (letters would be ${letterHeight.toFixed(1)} mm tall, minimum ${f.minSize} mm). Shorten it or make the keychain bigger.` });
         continue;
       }
-      const placed = s.t(
-        s.t(raw.translate([-(b.min[0] + b.max[0]) / 2, -(b.min[1] + b.max[1]) / 2])).scale(factor),
-      ).translate([r.x, r.y]);
+      if (!placed) {
+        issues.push({ level: "error", field: f.id, message: `"${value}" doesn't fit next to the keyring hole and decorations. Shorten it, remove a decoration, use a smaller hole or make the keychain bigger.` });
+        continue;
+      }
       textParts.push(s.t(placed));
       // Strokes thinner than the printer can make disappear in an opening.
       const half = t.minFeature / 2;
@@ -118,16 +147,6 @@ export function buildDesign(wasm: ManifoldToplevel, fonts: (id: string) => Glyph
         issues.push({ level: "warning", field: f.id, message: `Some strokes in "${value}" are thinner than ${t.minFeature} mm and may not print cleanly. A bolder font or larger size will help.` });
     }
     const text2d = textParts.length ? union(g, textParts) : null;
-
-    // 3. Decorations.
-    const decoParts: CrossSection[] = [];
-    for (const a of t.decorations) {
-      const id = d.decorations[a.id];
-      if (!id) continue;
-      const cs = placeDecoration(g, id, a.size * k, a.x * k, a.y * k, a.rotation ?? 0);
-      if (cs) decoParts.push(cs);
-    }
-    const deco2d = decoParts.length ? union(g, decoParts) : null;
 
     // 4. Rim, kept clear of the keyring hole.
     const rim2d = t.border.enabled ? difference(g, difference(g, outline, s.t(outline.offset(-t.border.width, "Round", 2, 48))), holeKeepOut) : null;
