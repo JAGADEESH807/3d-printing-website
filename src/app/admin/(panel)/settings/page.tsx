@@ -188,7 +188,7 @@ async function Content() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Store name (brand)" name="name" defaultValue={b.name} />
             <Field label="Legal name (on invoices and GST)" name="legalName" defaultValue={b.legalName} hint="Your registered business or GST trade name." />
-            <Field label="Logo image link (leave empty for the text logo)" name="logoUrl" defaultValue={b.logoUrl} placeholder="/logo.svg" className="sm:col-span-2" />
+            <Field label="Logo image link (empty uses the AddiCraft logo, type text to show the name as plain text)" name="logoUrl" defaultValue={b.logoUrl} placeholder="/logo.svg" className="sm:col-span-2" />
             <Field label="Tagline" name="tagline" defaultValue={b.tagline} />
             <Field label="Short description (for Google)" name="description" defaultValue={b.description} className="sm:col-span-2" />
             <Field label="Website address" name="url" defaultValue={b.url} placeholder="https://yourstore.in" />
