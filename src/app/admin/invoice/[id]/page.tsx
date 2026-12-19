@@ -80,18 +80,18 @@ async function Invoice({ params }: { params: Promise<{ id: string }> }) {
       <table className="w-full border-collapse text-left">
         <thead>
           <tr className="border-y border-stone-900 text-xs uppercase">
-            <th className="px-1.5 py-2 first:pl-0 last:pr-0">#</th><th className="px-1.5 py-2 first:pl-0 last:pr-0">Item</th><th className="px-1.5 py-2 first:pl-0 last:pr-0">HSN</th><th className="px-1.5 py-2 first:pl-0 last:pr-0 text-right">Qty</th><th className="px-1.5 py-2 first:pl-0 last:pr-0 text-right">Rate</th><th className="px-1.5 py-2 first:pl-0 last:pr-0 text-right">Amount</th>
+            <th className="px-1 py-2 first:pl-0 last:pr-0 sm:px-1.5">#</th><th className="px-1 py-2 first:pl-0 last:pr-0 sm:px-1.5">Item</th><th className="hidden px-1 py-2 sm:table-cell sm:px-1.5 print:table-cell">HSN</th><th className="px-1 py-2 first:pl-0 last:pr-0 sm:px-1.5 text-right">Qty</th><th className="px-1 py-2 first:pl-0 last:pr-0 sm:px-1.5 text-right">Rate</th><th className="px-1 py-2 first:pl-0 last:pr-0 sm:px-1.5 text-right">Amount</th>
           </tr>
         </thead>
         <tbody>
           {o.items.map((i, n) => (
             <tr key={i.id} className="border-b border-stone-200 align-top">
-              <td className="px-1.5 py-2 first:pl-0 last:pr-0">{n + 1}</td>
-              <td className="px-1.5 py-2 first:pl-0 last:pr-0">{i.name}{i.colour ? ` (${i.colour})` : ""}{i.personalisation && <div className="text-xs text-stone-600">“{i.personalisation}”</div>}</td>
-              <td className="px-1.5 py-2 first:pl-0 last:pr-0">3926</td>
-              <td className="px-1.5 py-2 first:pl-0 last:pr-0 text-right">{i.quantity}</td>
-              <td className="px-1.5 py-2 first:pl-0 last:pr-0 text-right">{money(i.unitPrice)}</td>
-              <td className="px-1.5 py-2 first:pl-0 last:pr-0 text-right">{money(i.lineTotal)}</td>
+              <td className="px-1 py-2 first:pl-0 last:pr-0 sm:px-1.5">{n + 1}</td>
+              <td className="px-1 py-2 first:pl-0 last:pr-0 sm:px-1.5">{i.name}{i.colour ? ` (${i.colour})` : ""}{i.personalisation && <div className="text-xs text-stone-600">“{i.personalisation}”</div>}</td>
+              <td className="hidden px-1 py-2 sm:table-cell sm:px-1.5 print:table-cell">3926</td>
+              <td className="px-1 py-2 first:pl-0 last:pr-0 sm:px-1.5 text-right">{i.quantity}</td>
+              <td className="px-1 py-2 first:pl-0 last:pr-0 sm:px-1.5 text-right">{money(i.unitPrice)}</td>
+              <td className="px-1 py-2 first:pl-0 last:pr-0 sm:px-1.5 text-right">{money(i.lineTotal)}</td>
             </tr>
           ))}
         </tbody>
