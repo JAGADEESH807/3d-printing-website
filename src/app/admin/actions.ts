@@ -55,6 +55,34 @@ export async function createProductImageUpload(fileName: string) {
   return { path: data.path, token: data.token, publicUrl };
 }
 
+const MEDIA_BUCKET = "product-media";
+const VIDEO_TYPES = ["mp4", "webm", "mov"];
+const MODEL_TYPES = ["stl", "obj", "3mf", "glb"];
+
+/** Only http(s) links are kept. */
+function mediaUrl(v: string) {
+  if (!v) return null;
+  try {
+    const u = new URL(v);
+    return u.protocol === "https:" || u.protocol === "http:" ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** One-time URL to upload a product video or 3D model straight to storage. */
+export async function createProductMediaUpload(fileName: string, kind: "video" | "model") {
+  await requireAdmin();
+  const ext = (fileName.split(".").pop() ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const allowed = kind === "video" ? VIDEO_TYPES : MODEL_TYPES;
+  if (!allowed.includes(ext)) throw new Error(kind === "video" ? "Use an MP4, WebM or MOV video." : "Use an STL, OBJ, 3MF or GLB file.");
+  const path = `${kind}/${crypto.randomUUID()}.${ext}`;
+  const { data, error } = await db().storage.from(MEDIA_BUCKET).createSignedUploadUrl(path);
+  if (error || !data) throw new Error(error?.message ?? "Upload failed");
+  const publicUrl = db().storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;
+  return { path: data.path, token: data.token, publicUrl };
+}
+
 export async function saveProduct(_prev: ActionState, f: FormData): Promise<ActionState> {
   await requireAdmin();
   const id = str(f, "id");
@@ -80,6 +108,8 @@ export async function saveProduct(_prev: ActionState, f: FormData): Promise<Acti
     active: bool(f, "active"),
     featured: bool(f, "featured"),
     images: list(str(f, "images", 10000)),
+    video_url: mediaUrl(str(f, "videoUrl", 500)),
+    model_url: mediaUrl(str(f, "modelUrl", 500)),
     updated_at: new Date().toISOString(),
   };
   const q = id ? db().from("products").update(row).eq("id", id) : db().from("products").insert(row);

@@ -23,6 +23,12 @@ export function ProductCard({ product }: { product: Product }) {
         {soldOut && (
           <span className="absolute right-3 top-3 rounded-full bg-stone-900 px-2 py-0.5 text-xs font-bold text-white">Sold out</span>
         )}
+        {(product.modelUrl || product.videoUrl) && (
+          <span className="absolute bottom-3 left-3 flex gap-1">
+            {product.modelUrl && <span className="rounded-full bg-white/90 px-2 py-0.5 text-xs font-semibold text-stone-800 shadow-sm">3D view</span>}
+            {product.videoUrl && <span className="rounded-full bg-white/90 px-2 py-0.5 text-xs font-semibold text-stone-800 shadow-sm">▶ Video</span>}
+          </span>
+        )}
       </div>
       <div className="flex flex-1 flex-col p-4">
         <p className="font-semibold leading-snug group-hover:text-brand">{product.name}</p>

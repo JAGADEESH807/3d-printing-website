@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { createProductImageUpload, saveProduct } from "@/app/admin/actions";
+import { createProductImageUpload, createProductMediaUpload, saveProduct } from "@/app/admin/actions";
+import { youtubeId } from "@/lib/utils";
 import { getBrowserSupabase } from "@/lib/supabase/browser";
 import type { Category, Product } from "@/lib/types";
 import { ProductImage } from "@/components/ProductImage";
@@ -24,6 +25,32 @@ export function ProductForm({ product, categories, materials }: { product?: Prod
   const [images, setImages] = useState<string[]>(product?.images ?? []);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
+  const [videoUrl, setVideoUrl] = useState(product?.videoUrl ?? "");
+  const [modelUrl, setModelUrl] = useState(product?.modelUrl ?? "");
+  const [mediaBusy, setMediaBusy] = useState<"" | "video" | "model">("");
+  const [mediaError, setMediaError] = useState("");
+
+  async function onMedia(kind: "video" | "model", file: File | undefined) {
+    if (!file) return;
+    const supabase = getBrowserSupabase();
+    if (!supabase) return setMediaError("Uploads need the Supabase keys in .env.local.");
+    if (file.size > 50 * 1024 * 1024) return setMediaError(`${file.name} is over 50 MB. Please use a shorter or compressed ${kind === "video" ? "video" : "file"}.`);
+    setMediaBusy(kind);
+    setMediaError("");
+    try {
+      const { path, token, publicUrl } = await createProductMediaUpload(file.name, kind);
+      const { error } = await supabase.storage.from("product-media").uploadToSignedUrl(path, token, file, {
+        contentType: kind === "video" ? file.type || "video/mp4" : "application/octet-stream",
+      });
+      if (error) throw new Error(error.message);
+      if (kind === "video") setVideoUrl(publicUrl);
+      else setModelUrl(publicUrl);
+    } catch (e) {
+      setMediaError(e instanceof Error ? e.message : "Upload failed");
+    } finally {
+      setMediaBusy("");
+    }
+  }
 
   async function onFiles(files: FileList | null) {
     if (!files?.length) return;
@@ -62,6 +89,7 @@ export function ProductForm({ product, categories, materials }: { product?: Prod
     <ActionForm action={saveProduct} submitLabel={product ? "Save changes" : "Add product"} className="space-y-6">
       {product && <input type="hidden" name="id" value={product.id} />}
       <input type="hidden" name="images" value={images.join("\n")} />
+      <input type="hidden" name="modelUrl" value={modelUrl} />
       <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
         <Card title="Details">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -147,6 +175,51 @@ export function ProductForm({ product, categories, materials }: { product?: Prod
             ))}
           </div>
         </details>
+      </Card>
+
+      <Card title="Video and 3D model">
+        <p className="mb-4 text-sm text-stone-500">Optional. They appear next to the photos on the product page. Shoppers can play the video, and spin and zoom the 3D model.</p>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div>
+            <h3 className="text-sm font-semibold">Video</h3>
+            <p className="text-xs text-stone-500">Upload an MP4, WebM or MOV up to 50 MB, or paste a YouTube link. Short clips (10 to 30 seconds) work best.</p>
+            <input
+              name="videoUrl"
+              value={videoUrl}
+              onChange={(e) => setVideoUrl(e.target.value)}
+              placeholder="https://youtu.be/… or upload below"
+              className={`${inputClass} mt-2`}
+            />
+            {videoUrl && !youtubeId(videoUrl) && !/\.(mp4|webm|mov)(\?|$)/i.test(videoUrl) && (
+              <p className="mt-1 text-xs text-amber-700">This doesn&apos;t look like a YouTube link or a video file. It may not play.</p>
+            )}
+            <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
+              <label className="cursor-pointer rounded-full bg-white px-4 py-2 font-semibold ring-1 ring-stone-300 hover:ring-brand">
+                {mediaBusy === "video" ? "Uploading…" : "Upload video"}
+                <input type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" className="sr-only" disabled={Boolean(mediaBusy)} onChange={(e) => onMedia("video", e.target.files?.[0])} />
+              </label>
+              {videoUrl && <button type="button" onClick={() => setVideoUrl("")} className="text-red-600">Remove video</button>}
+            </div>
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold">3D model</h3>
+            <p className="text-xs text-stone-500">STL, OBJ, 3MF or GLB up to 50 MB. Shown in your brand colour. A simplified model (under 10 MB) loads faster on phones.</p>
+            <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
+              <label className="cursor-pointer rounded-full bg-white px-4 py-2 font-semibold ring-1 ring-stone-300 hover:ring-brand">
+                {mediaBusy === "model" ? "Uploading…" : modelUrl ? "Replace 3D model" : "Upload 3D model"}
+                <input type="file" accept=".stl,.obj,.3mf,.glb" className="sr-only" disabled={Boolean(mediaBusy)} onChange={(e) => onMedia("model", e.target.files?.[0])} />
+              </label>
+              {modelUrl && (
+                <>
+                  <span className="max-w-48 truncate text-stone-600" title={modelUrl}>✓ {decodeURIComponent(modelUrl.split("/").pop() ?? "")}</span>
+                  <button type="button" onClick={() => setModelUrl("")} className="text-red-600">Remove</button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+        {mediaError && <p className="mt-3 text-sm text-red-600">{mediaError}</p>}
+        <p className="mt-4 text-xs text-stone-500">Click “{product ? "Save changes" : "Add product"}” after uploading to publish them.</p>
       </Card>
     </ActionForm>
   );

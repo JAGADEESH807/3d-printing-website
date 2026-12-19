@@ -18,9 +18,17 @@ export function fileExtension(name: string) {
 
 /** Loads an STL, OBJ or 3MF file into a single merged object. */
 export async function loadModel(file: File): Promise<THREE.Object3D> {
-  const ext = fileExtension(file.name);
-  const buffer = await file.arrayBuffer();
+  return parseModel(await file.arrayBuffer(), fileExtension(file.name));
+}
 
+/** Downloads and parses a model from a URL (STL, OBJ, 3MF or GLB). */
+export async function loadModelFromUrl(url: string): Promise<THREE.Object3D> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Couldn't load the 3D model.");
+  return parseModel(await res.arrayBuffer(), fileExtension(new URL(url, window.location.href).pathname));
+}
+
+export async function parseModel(buffer: ArrayBuffer, ext: string): Promise<THREE.Object3D> {
   if (ext === ".stl") {
     const { STLLoader } = await import("three/examples/jsm/loaders/STLLoader.js");
     const geometry = new STLLoader().parse(buffer);
@@ -33,6 +41,11 @@ export async function loadModel(file: File): Promise<THREE.Object3D> {
   if (ext === ".3mf") {
     const { ThreeMFLoader } = await import("three/examples/jsm/loaders/3MFLoader.js");
     return new ThreeMFLoader().parse(buffer);
+  }
+  if (ext === ".glb") {
+    const { GLTFLoader } = await import("three/examples/jsm/loaders/GLTFLoader.js");
+    const gltf = await new GLTFLoader().parseAsync(buffer, "");
+    return gltf.scene;
   }
   throw new Error("Please upload an STL, OBJ or 3MF file.");
 }

@@ -18,6 +18,8 @@ export const toProduct = (r: any): Product => ({
   active: r.active,
   featured: r.featured,
   images: r.images ?? [],
+  videoUrl: r.video_url ?? null,
+  modelUrl: r.model_url ?? null,
   createdAt: r.created_at,
 });
 

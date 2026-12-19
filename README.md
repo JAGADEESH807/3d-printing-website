@@ -37,7 +37,7 @@ Sign in with `ADMIN_PASSWORD`. Everything below is edited there, with no code ch
 | Dashboard | Sales, orders, average order value, to-do list (new quotes, orders to ship, reviews, low stock), sales chart |
 | Orders | Filter and search, change status and payment, add courier and tracking, WhatsApp the customer, print the invoice |
 | Custom quotes | Download the model, set final price, shipping, delivery date and message, send the payment link on WhatsApp |
-| Products | Add, edit, hide or delete products; upload photos; price, compare-at price, stock, colours, personalisation, COD |
+| Products | Add, edit, hide or delete products; upload photos, a video (or YouTube link) and a 3D model shoppers can spin; price, compare-at price, stock, colours, personalisation, COD |
 | Promo codes | Percentage, flat or free-shipping codes with minimum order, cap, dates, usage limit and one-per-customer |
 | Customers | Everyone who ordered, total spent, repeat customers, lifetime value |
 | Reviews | Approve, hide or delete product reviews (new reviews stay hidden until approved) |

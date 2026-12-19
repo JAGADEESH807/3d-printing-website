@@ -76,6 +76,8 @@ const p = (o: Partial<Product> & Pick<Product, "slug" | "name" | "price">): Prod
   active: true,
   featured: false,
   images: [],
+  videoUrl: null,
+  modelUrl: null,
   createdAt: "2026-12-01T00:00:00Z",
   ...o,
 });

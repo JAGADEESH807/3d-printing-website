@@ -67,7 +67,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
         {category && <> / <span>{category.name}</span></>}
       </nav>
       <div className="mt-6 grid gap-10 md:grid-cols-2">
-        <ProductGallery images={product.images} name={product.name} />
+        <ProductGallery images={product.images} name={product.name} videoUrl={product.videoUrl} modelUrl={product.modelUrl} />
         <div>
           <h1 className="text-3xl font-black tracking-tight sm:text-4xl">{product.name}</h1>
           {product.rating ? (

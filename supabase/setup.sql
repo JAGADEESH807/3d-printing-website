@@ -230,6 +230,10 @@ alter table public.quote_requests add constraint quote_requests_status_check
   check (status in ('new', 'checking', 'quoted', 'paid', 'printing', 'shipped', 'delivered', 'cancelled', 'rejected'));
 create index if not exists quote_requests_created_at_idx on public.quote_requests (created_at desc);
 
+-- Optional product video (uploaded file or YouTube link) and 3D model (STL, OBJ, 3MF or GLB).
+alter table public.products add column if not exists video_url text;
+alter table public.products add column if not exists model_url text;
+
 -------------------------------------------------------------------------------
 -- Customer accounts (Supabase Auth: Google or email) and saved addresses
 -------------------------------------------------------------------------------
@@ -310,4 +314,9 @@ on conflict (id) do nothing;
 -- Public: product photos (5 MB limit, images only).
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('product-images', 'product-images', true, 5242880, '{image/jpeg,image/png,image/webp,image/avif}')
+on conflict (id) do nothing;
+
+-- Public: product videos and 3D models (50 MB limit; file types are checked by the admin upload).
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('product-media', 'product-media', true, 52428800)
 on conflict (id) do nothing;

@@ -80,6 +80,10 @@ export interface Product {
   active: boolean;
   featured: boolean;
   images: string[];
+  /** Uploaded video file or a YouTube link. */
+  videoUrl: string | null;
+  /** 3D model (STL, OBJ, 3MF or GLB) shoppers can spin on the product page. */
+  modelUrl: string | null;
   createdAt: string;
   rating?: number;
   reviewCount?: number;

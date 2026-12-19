@@ -5,7 +5,22 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 /** Interactive 3D preview of an uploaded model. Drag to rotate, scroll to zoom. */
-export function ModelViewer({ object, colour = "#f97316" }: { object: THREE.Object3D; colour?: string }) {
+export function ModelViewer({
+  object,
+  colour = "#f97316",
+  zUp = true,
+  autoRotate = false,
+  className = "h-80 w-full overflow-hidden rounded-xl sm:h-96",
+  label = "3D preview of your model",
+}: {
+  object: THREE.Object3D;
+  colour?: string;
+  /** 3D printing files (STL, OBJ, 3MF) are Z-up; GLB is Y-up. */
+  zUp?: boolean;
+  autoRotate?: boolean;
+  className?: string;
+  label?: string;
+}) {
   const mountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -39,7 +54,7 @@ export function ModelViewer({ object, colour = "#f97316" }: { object: THREE.Obje
       mesh.material = material;
     });
     // 3D printing files are usually Z-up; three.js is Y-up.
-    model.rotation.x = -Math.PI / 2;
+    if (zUp) model.rotation.x = -Math.PI / 2;
 
     // Centre the model on the origin and sit it on the grid.
     const box = new THREE.Box3().setFromObject(model);
@@ -57,6 +72,10 @@ export function ModelViewer({ object, colour = "#f97316" }: { object: THREE.Obje
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.set(0, size.y / 2, 0);
     controls.enableDamping = true;
+    controls.autoRotate = autoRotate;
+    controls.autoRotateSpeed = 1.5;
+    // Stop spinning once the shopper takes control.
+    controls.addEventListener("start", () => (controls.autoRotate = false));
     controls.update();
 
     let frame = 0;
@@ -84,7 +103,7 @@ export function ModelViewer({ object, colour = "#f97316" }: { object: THREE.Obje
       renderer.dispose();
       mount.removeChild(renderer.domElement);
     };
-  }, [object, colour]);
+  }, [object, colour, zUp, autoRotate]);
 
-  return <div ref={mountRef} className="h-80 w-full overflow-hidden rounded-xl sm:h-96" aria-label="3D preview of your model" />;
+  return <div ref={mountRef} className={className} role="img" aria-label={label} />;
 }
