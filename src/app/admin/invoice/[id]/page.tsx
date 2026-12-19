@@ -33,9 +33,9 @@ async function Invoice({ params }: { params: Promise<{ id: string }> }) {
   const bill = o.billingAddress;
 
   return (
-    <div className="mx-auto max-w-3xl bg-white p-8 text-sm text-stone-900 print:p-0">
+    <div className="mx-auto max-w-3xl bg-white p-4 text-sm text-stone-900 sm:p-8 print:p-0">
       <div className="mb-6 flex justify-end print:hidden"><PrintButton /></div>
-      <header className="flex items-start justify-between border-b-2 border-stone-900 pb-4">
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-stone-900 pb-4">
         <div>
           <p className="text-2xl font-black">{b.name}</p>
           <p className="text-stone-600">{b.address || `${b.city}, ${b.state}`}</p>
@@ -50,7 +50,7 @@ async function Invoice({ params }: { params: Promise<{ id: string }> }) {
         </div>
       </header>
 
-      <section className="mt-4 grid grid-cols-2 gap-6">
+      <section className="mt-4 grid gap-6 sm:grid-cols-2">
         <div>
           <p className="text-xs font-bold uppercase text-stone-500">{bill ? "Bill to" : "Bill and ship to"}</p>
           <p className="font-semibold">{(bill ?? a).company || (bill ?? a).name || o.name}</p>
@@ -74,7 +74,8 @@ async function Invoice({ params }: { params: Promise<{ id: string }> }) {
         )}
       </section>
 
-      <table className="mt-6 w-full border-collapse text-left">
+      <div className="mt-6 overflow-x-auto">
+      <table className="w-full border-collapse text-left">
         <thead>
           <tr className="border-y border-stone-900 text-xs uppercase">
             <th className="py-2">#</th><th className="py-2">Item</th><th className="py-2">HSN</th><th className="py-2 text-right">Qty</th><th className="py-2 text-right">Rate</th><th className="py-2 text-right">Amount</th>
@@ -93,8 +94,9 @@ async function Invoice({ params }: { params: Promise<{ id: string }> }) {
           ))}
         </tbody>
       </table>
+      </div>
 
-      <div className="mt-4 ml-auto w-72 space-y-1">
+      <div className="mt-4 ml-auto w-full max-w-72 space-y-1">
         <L k="Items" v={money(o.itemsTotal)} />
         {o.discount > 0 && <L k={`Discount${o.promoCode ? ` (${o.promoCode})` : ""}`} v={`− ${money(o.discount)}`} />}
         <L k="Shipping" v={money(o.shipping)} />

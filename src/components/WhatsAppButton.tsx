@@ -14,7 +14,7 @@ export function WhatsAppIcon({ size = 28 }: { size?: number }) {
 /** Floating chat button. Hidden where it would cover the order total. */
 export function WhatsAppButton({ number, name }: { number: string; name: string }) {
   const pathname = usePathname();
-  if (pathname.startsWith("/checkout") || pathname.startsWith("/pay") || pathname.startsWith("/cart")) return null;
+  if (["/checkout", "/pay", "/cart", "/login", "/account/details"].some((p) => pathname.startsWith(p))) return null;
   return (
     <a
       href={waLink(number, `Hi ${name}, I have a question about 3D printing.`)}
