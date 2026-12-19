@@ -9,7 +9,7 @@ export function BrandMark({ name, logoUrl, dark = false, size = "md" }: { name: 
   }
   return (
     <span className="flex items-center gap-2">
-      <span aria-hidden className={`grid place-items-center rounded-xl bg-gradient-to-br from-orange-500 to-orange-700 font-black text-white shadow-sm ${size === "lg" ? "h-11 w-11 text-base" : "h-9 w-9 text-sm"}`}>
+      <span aria-hidden className={`grid place-items-center rounded-xl bg-gradient-to-br from-orange-500 to-orange-700 font-black text-white shadow-sm [print-color-adjust:exact] ${size === "lg" ? "h-11 w-11 text-base" : "h-9 w-9 text-sm"}`}>
         {name.slice(0, 1).toUpperCase()}
       </span>
       <span className={dark ? "text-white" : undefined}>{name}</span>
