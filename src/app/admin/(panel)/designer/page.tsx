@@ -6,32 +6,52 @@ import { getServerSupabase } from "@/lib/supabase/server";
 import { formatINR } from "@/lib/pricing";
 import { Card, Loading, NotConnected, PageTitle, inputClass } from "@/components/admin/ui";
 import { ActionForm } from "@/components/admin/ActionForm";
-import { importStarterCatalog, saveColour, saveOccasion } from "../../designer-actions";
+import { defaultTemplateRecords } from "@/lib/designer/templates";
+import { addNewStarters, importStarterCatalog, saveColour, saveOccasion } from "../../designer-actions";
 
 export const metadata = { title: "Keychain designer" };
 
-export default function DesignerAdminPage() {
+export default function DesignerAdminPage({ searchParams }: PageProps<"/admin/designer">) {
   return (
     <>
       <PageTitle title="Keychain designer">
         <Link href="/designer" target="_blank" className="rounded-full bg-white px-4 py-2 text-sm font-semibold ring-1 ring-stone-300 hover:ring-stone-500">Open designer</Link>
-        <Link href="/admin/designer/new" className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white">New template</Link>
+        <Link href="/admin/designer/new" className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white">Add template (paste script)</Link>
       </PageTitle>
       <Suspense fallback={<Loading />}>
-        <Content />
+        <Content searchParams={searchParams} />
       </Suspense>
     </>
   );
 }
 
-async function Content() {
+async function Content({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireAdmin();
-  if (!getServerSupabase()) return <NotConnected />;
+  const supabase = getServerSupabase();
+  if (!supabase) return <NotConnected />;
+  const sp = await searchParams;
   const { occasions, templates, colours, source } = await readDesignerCatalog(true);
   const starter = source.occasions === "starter" || source.colours === "starter" || source.templates === "starter";
+  // Built-in designs that are newer than the database copy (deleted ones keep a saved version, so they don't count).
+  let missing = 0;
+  if (!starter) {
+    const { data: v } = await supabase.from("designer_template_versions").select("template_slug");
+    const known = new Set([...templates.map((t) => t.config.slug), ...(v ?? []).map((r) => r.template_slug)]);
+    missing = defaultTemplateRecords.filter((t) => !known.has(t.config.slug)).length;
+  }
 
   return (
     <div className="space-y-6">
+      {sp.deleted && <p className="rounded-xl bg-green-50 px-4 py-3 text-sm text-green-800">Template deleted. Past orders that used it still open and print.</p>}
+      {sp.added && <p className="rounded-xl bg-green-50 px-4 py-3 text-sm text-green-800">Added {String(sp.added)} new built-in design{sp.added === "1" ? "" : "s"}.</p>}
+      {missing > 0 && (
+        <Card>
+          <p className="text-sm">{missing} new built-in design{missing === 1 ? " is" : "s are"} available that your database doesn&apos;t have yet. Templates you deleted won&apos;t come back.</p>
+          <form action={addNewStarters} className="mt-3">
+            <button className="rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white">Add {missing} new design{missing === 1 ? "" : "s"}</button>
+          </form>
+        </Card>
+      )}
       {starter && (
         <Card>
           <p className="text-sm">
@@ -55,12 +75,12 @@ async function Content() {
               <tr key={t.config.slug} className="border-t border-stone-100">
                 <td className="py-2 font-semibold">{t.config.name}<div className="text-xs font-normal text-stone-500">{t.config.slug}</div></td>
                 <td>{occasions.find((o) => o.slug === t.config.occasion)?.name ?? t.config.occasion}</td>
-                <td>{formatINR(t.config.pricing.base)}<span className="text-xs text-stone-500"> +{formatINR(t.config.pricing.twoColour)} 2-colour</span></td>
+                <td>{formatINR(t.config.pricing.base)}<span className="text-xs text-stone-500"> +{formatINR(t.config.pricing.twoColour)}/extra colour</span></td>
                 <td>v{t.version}</td>
                 <td>{t.active ? "Yes" : "Hidden"}</td>
                 <td className="space-x-3 text-right">
                   <Link href={`/designer?template=${t.config.slug}`} target="_blank" className="text-brand hover:underline">Preview</Link>
-                  <Link href={`/admin/designer/${t.config.slug}`} className="font-semibold text-brand hover:underline">Edit</Link>
+                  <Link href={`/admin/designer/${t.config.slug}`} className="font-semibold text-brand hover:underline">Edit or delete</Link>
                 </td>
               </tr>
             ))}

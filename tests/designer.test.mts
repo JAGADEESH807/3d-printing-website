@@ -14,7 +14,8 @@ import { unzipSync, strFromU8 } from "fflate";
 import { buildDesign } from "../src/lib/designer/engine.ts";
 import { DESIGNER_FONTS } from "../src/lib/designer/fonts.ts";
 import { defaultColours, defaultTemplates } from "../src/lib/designer/templates.ts";
-import { allowedDecorations, checkTemplate, defaultDesign, holeLimits, sanitizeDesign } from "../src/lib/designer/validate.ts";
+import { allowedDecorations, checkTemplate, colourPlan, defaultDesign, designPrice, holeLimits, normaliseTemplate, sanitizeDesign } from "../src/lib/designer/validate.ts";
+import type { TemplateConfig } from "../src/lib/designer/types.ts";
 import { to3mf, toStl } from "../src/lib/designer/exporters.ts";
 import type { GlyphFont } from "../src/lib/designer/text.ts";
 
@@ -77,9 +78,9 @@ test("every template builds with its defaults, raised and recessed, one and two 
         let minZ = Infinity;
         for (let i = 2; i < r.printMesh!.positions.length; i += 3) minZ = Math.min(minZ, r.printMesh!.positions[i]);
         assert.ok(Math.abs(minZ) < 1e-4, `${label}: bottom at ${minZ}`);
-        assert.ok(r.stats!.width >= t.shape.width - 2 && r.stats!.width < t.shape.width + 15, `${label}: width ${r.stats!.width}`);
+        assert.ok((t.shape.type === "outline" || r.stats!.width >= t.shape.width - 2) && r.stats!.width < t.shape.width + 15, `${label}: width ${r.stats!.width}`);
         assert.ok(Math.abs(r.stats!.depth - (t.thickness + (r.bodies.length > 1 || textMode === "raised" ? t.raisedHeight : 0))) < 1.01, `${label}: depth ${r.stats!.depth}`);
-        if (twoColour) assert.equal(r.bodies.length, 2, label);
+        if (twoColour) assert.ok(r.bodies.length >= 2 && r.bodies.length <= 4 && r.stats!.colourCount <= 4, `${label}: ${r.bodies.length} bodies`);
         for (const b of r.bodies) assertWatertight(b.mesh.positions, b.mesh.indices, `${label} ${b.id}`);
 
         const stl = toStl(r.printMesh!);
@@ -176,4 +177,40 @@ test("every allowed decoration works with every hole size", async () => {
       }
     }
   }
+});
+
+test("four colours: body, text, decorations and rim are separate watertight parts, priced per extra colour", async () => {
+  const wasm = await Module();
+  wasm.setup();
+  const t = defaultTemplates.find((x) => x.slug === "football-crest")!;
+  const { design } = sanitizeDesign({ ...defaultDesign(t, 1, defaultColours), baseColour: "green", detailColour: "white", decoColour: "black", rimColour: "yellow" }, t, 1, defaultColours);
+  const r = buildDesign(wasm, fontOf, t, design);
+  assert.ok(r.ok, r.issues.map((i) => i.message).join("; "));
+  assert.equal(r.stats!.colourCount, 4);
+  assert.equal(r.stats!.colourChangeAt, null);
+  assert.deepEqual(new Set(r.bodies.map((b) => b.colour)), new Set(["green", "white", "black", "yellow"]));
+  for (const b of r.bodies) assertWatertight(b.mesh.positions, b.mesh.indices, b.id);
+  assert.equal(designPrice(t, design), t.pricing.base + 3 * t.pricing.twoColour);
+  assert.equal(designPrice(t, { ...design, twoColour: false }), t.pricing.base);
+  // Engraved text stays at two colours.
+  const engraved = { ...design, textMode: "recessed" as const };
+  assert.equal(colourPlan(t, engraved).count, 2);
+});
+
+test("pasted templates are tidied: unknown keys dropped, defaults filled, colour names mapped", () => {
+  const { config, notes } = normaliseTemplate({
+    slug: "My Star", name: "Star", occasion: "Birthday", category: "Occasions", printability: {},
+    shape: { type: "star", width: 54, height: 52 }, keyring: { diameter: 5, x: 0, y: 27, wall: 2 },
+    textFields: [{ id: "name", label: "Name", default: "Arjun", region: { x: 0, y: -2, w: 26, h: 8 }, minSize: 3, maxSize: 7, placeholder: "Arjun" }],
+    decorations: [{ id: "motif", kind: "illustration", description: "a cake" }],
+    defaultBaseColour: "gold", defaultDetailColour: "navy",
+  });
+  assert.deepEqual(checkTemplate(config), []);
+  const c = config as TemplateConfig;
+  assert.equal(c.slug, "my-star");
+  assert.equal(c.occasion, "birthday");
+  assert.equal(c.defaultBaseColour, "silk-gold");
+  assert.equal(c.defaultDetailColour, "blue");
+  assert.equal(c.decorations.length, 0);
+  assert.ok(notes.some((n) => /category/.test(n)));
 });

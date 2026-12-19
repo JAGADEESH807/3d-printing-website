@@ -1,8 +1,9 @@
 import { decorationById } from "./shapes";
 import { fontById } from "./fonts";
+import { templateDefaults, textFieldDefaults } from "./templates";
 import { DESIGN_SCHEMA_VERSION, type DesignConfig, type DesignerColour, type Issue, type TemplateConfig } from "./types";
 
-const SHAPES = ["roundedRect", "circle", "oval", "heart", "star", "tree", "tag", "bone", "hexagon"];
+export const SHAPES = ["roundedRect", "circle", "oval", "heart", "star", "tree", "tag", "bone", "hexagon", "house", "cloud", "shield", "puzzle", "dogtag", "ghost", "cat", "dog", "dino", "astronaut", "ninja", "fox", "paw", "controller", "rings", "rakhi", "lotus", "diya", "gradcap", "books", "dome", "crescent", "flower", "pumpkin", "gear", "guitar", "car", "bike", "mug", "suitcase", "bird", "outline"];
 const isNum = (v: unknown, min = -Infinity, max = Infinity): v is number => typeof v === "number" && Number.isFinite(v) && v >= min && v <= max;
 const isStr = (v: unknown, max = 200): v is string => typeof v === "string" && v.length <= max;
 
@@ -62,6 +63,71 @@ export function checkTemplate(t: unknown): string[] {
   return e;
 }
 
+const TEMPLATE_KEYS = new Set<string>([
+  "slug", "name", "occasion", "description", "shape", "thickness", "border", "keyring", "textFields", "fonts", "defaultFont",
+  "textModes", "raisedHeight", "recessDepth", "decorations", "colours", "defaultBaseColour", "defaultDetailColour",
+  "defaultDecoColour", "defaultRimColour", "pricing", "minFeature", "scale", "exports", "thumbnail",
+]);
+const FIELD_KEYS = new Set(["id", "label", "placeholder", "default", "maxCharacters", "required", "region", "minSize", "maxSize", "kind"]);
+const ANCHOR_KEYS = new Set(["id", "label", "x", "y", "size", "rotation", "allowed", "default"]);
+/** Colour names people often use, mapped to our colour ids. */
+const COLOUR_ALIASES: Record<string, string> = {
+  gold: "silk-gold", silver: "silk-silver", navy: "blue", charcoal: "black", cream: "white", ivory: "white",
+  tan: "orange", brown: "orange", lavender: "purple", violet: "purple", gray: "grey", maroon: "red", lime: "green",
+};
+
+/**
+ * Tidies a template pasted in admin before it is checked: fills in missing settings with the
+ * defaults, drops keys the designer doesn't use and maps common colour names. Returns notes on what changed.
+ */
+export function normaliseTemplate(raw: unknown): { config: unknown; notes: string[] } {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { config: raw, notes: [] };
+  const notes: string[] = [];
+  const src = raw as Record<string, unknown>;
+  const dropped = Object.keys(src).filter((k) => !TEMPLATE_KEYS.has(k));
+  if (dropped.length) notes.push(`Ignored settings the designer doesn't use: ${dropped.join(", ")}.`);
+  const c: Record<string, unknown> = { ...templateDefaults };
+  for (const [k, v] of Object.entries(src)) if (TEMPLATE_KEYS.has(k) && v !== undefined) c[k] = v;
+  if (typeof c.slug === "string") c.slug = c.slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+  if (typeof c.occasion === "string") c.occasion = c.occasion.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+  if (c.border && typeof c.border === "object") c.border = { ...templateDefaults.border, ...(c.border as object) };
+  if (c.pricing && typeof c.pricing === "object") c.pricing = { ...templateDefaults.pricing, ...(c.pricing as object) };
+  if (Array.isArray(c.textFields))
+    c.textFields = c.textFields.map((f) => {
+      if (!f || typeof f !== "object") return f;
+      const out: Record<string, unknown> = { ...textFieldDefaults };
+      for (const [k, v] of Object.entries(f)) if (FIELD_KEYS.has(k)) out[k] = v;
+      if (out.label == null && typeof out.id === "string") out.label = out.id;
+      return out;
+    });
+  if (Array.isArray(c.decorations)) {
+    // A decoration with no position is only a description of artwork; it can't be placed.
+    const placeable = c.decorations.filter((d) => d && typeof d === "object" && ["x", "y", "size"].every((k) => typeof (d as Record<string, unknown>)[k] === "number"));
+    if (placeable.length < c.decorations.length)
+      notes.push(`Left out ${c.decorations.length - placeable.length} decoration(s) with no x, y and size (a description alone can't be printed; new artwork has to be drawn in code).`);
+    c.decorations = placeable;
+  }
+  if (Array.isArray(c.decorations))
+    c.decorations = c.decorations.map((d) => {
+      if (!d || typeof d !== "object") return d;
+      const out: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(d)) if (ANCHOR_KEYS.has(k)) out[k] = v;
+      if (out.label == null && typeof out.id === "string") out.label = out.id;
+      if (out.default === undefined) out.default = null;
+      return out;
+    });
+  for (const k of ["defaultBaseColour", "defaultDetailColour", "defaultDecoColour", "defaultRimColour"]) {
+    const v = c[k];
+    if (typeof v === "string" && COLOUR_ALIASES[v.toLowerCase()]) {
+      notes.push(`${k} "${v}" became "${COLOUR_ALIASES[v.toLowerCase()]}".`);
+      c[k] = COLOUR_ALIASES[v.toLowerCase()];
+    }
+  }
+  if (Array.isArray(c.colours)) c.colours = c.colours.map((v) => (typeof v === "string" && COLOUR_ALIASES[v.toLowerCase()]) || v);
+  if (Array.isArray(c.fonts) && typeof c.defaultFont === "string" && !c.fonts.includes(c.defaultFont)) c.defaultFont = c.fonts[0];
+  return { config: c, notes };
+}
+
 /** Colours a template offers, in order. */
 export function templateColours(t: TemplateConfig, colours: DesignerColour[]) {
   const available = colours.filter((c) => c.available).sort((a, b) => a.sort - b.sort);
@@ -89,8 +155,11 @@ export function defaultDesign(t: TemplateConfig, version: number, colours: Desig
     baseColour: pick(t.defaultBaseColour, 0),
     detailColour: pick(t.defaultDetailColour, 1),
     twoColour: true,
+    decoColour: t.defaultDecoColour && list.some((c) => c.id === t.defaultDecoColour) ? t.defaultDecoColour : null,
+    rimColour: t.defaultRimColour && list.some((c) => c.id === t.defaultRimColour) ? t.defaultRimColour : null,
     scale: 1,
     holeDiameter: t.keyring.diameter,
+    textScale: Object.fromEntries(t.textFields.map((f) => [f.id, 1])),
   };
 }
 
@@ -132,8 +201,16 @@ export function sanitizeDesign(raw: unknown, t: TemplateConfig, version: number,
     baseColour: colourOk(d.baseColour) ? d.baseColour : base.baseColour,
     detailColour: colourOk(d.detailColour) ? d.detailColour : base.detailColour,
     twoColour: typeof d.twoColour === "boolean" ? d.twoColour : base.twoColour,
+    decoColour: d.decoColour === undefined ? base.decoColour : colourOk(d.decoColour) ? d.decoColour : null,
+    rimColour: d.rimColour === undefined ? base.rimColour : colourOk(d.rimColour) ? d.rimColour : null,
     scale,
     holeDiameter: holeLimits(t).clamp(d.holeDiameter),
+    textScale: Object.fromEntries(
+      t.textFields.map((f) => {
+        const v = d.textScale?.[f.id];
+        return [f.id, isNum(v) ? Math.min(1, Math.max(0.4, Math.round(v * 20) / 20)) : 1];
+      }),
+    ),
   };
   if (design.twoColour && design.baseColour === design.detailColour)
     issues.push({ level: "warning", message: "Both colours are the same. Pick a different detail colour, or switch to one colour to save the extra charge." });
@@ -151,16 +228,42 @@ export function holeLimits(t: TemplateConfig) {
   };
 }
 
-/** Price in rupees (GST included), from the template's pricing. */
+/** Most filament colours in one keychain. */
+export const MAX_COLOURS = 4;
+
+/**
+ * Which colour each part prints in. Raised text can have up to four colours:
+ * body, text, decorations and rim. Recessed text stays at two (body and letters).
+ */
+export function colourPlan(t: TemplateConfig, d: DesignConfig) {
+  const multi = d.twoColour;
+  const raised = d.textMode === "raised";
+  const hasDeco = Object.values(d.decorations).some(Boolean);
+  const text = multi ? d.detailColour : d.baseColour;
+  const deco = multi && raised && hasDeco ? (d.decoColour ?? d.detailColour) : text;
+  const rim = multi && raised && t.border.enabled ? (d.rimColour ?? d.detailColour) : text;
+  const used = [d.baseColour, text, ...(hasDeco ? [deco] : []), ...(t.border.enabled && raised ? [rim] : [])];
+  const list = [...new Set(used)].slice(0, MAX_COLOURS);
+  return { base: d.baseColour, text, deco, rim, list, count: list.length };
+}
+
+/** Price in rupees (GST included): base price plus the charge for each extra colour. */
 export function designPrice(t: TemplateConfig, d: DesignConfig) {
-  return Math.round(t.pricing.base + (d.twoColour ? t.pricing.twoColour : 0));
+  return Math.round(t.pricing.base + Math.max(0, colourPlan(t, d).count - 1) * t.pricing.twoColour);
 }
 
 /** Short human summary, for the cart and order. */
 export function designSummary(t: TemplateConfig, d: DesignConfig, colours: DesignerColour[]) {
   const name = (id: string) => colours.find((c) => c.id === id)?.name ?? id;
   const words = t.textFields.map((f) => d.texts[f.id]?.trim()).filter(Boolean).join(" / ");
-  const col = d.twoColour ? `${name(d.baseColour)} with ${name(d.detailColour)}` : name(d.baseColour);
+  const plan = colourPlan(t, d);
+  const parts = [`${name(plan.base)} body`];
+  if (plan.count > 1) {
+    parts.push(`${name(plan.text)} text`);
+    if (Object.values(d.decorations).some(Boolean) && plan.deco !== plan.text) parts.push(`${name(plan.deco)} decorations`);
+    if (t.border.enabled && d.textMode === "raised" && plan.rim !== plan.text) parts.push(`${name(plan.rim)} rim`);
+  }
+  const col = plan.count > 1 ? parts.join(", ") : name(plan.base);
   const font = fontById.get(d.font)?.name ?? d.font;
   const hole = d.holeDiameter && d.holeDiameter !== t.keyring.diameter ? `, ${d.holeDiameter} mm hole` : "";
   return `"${words}" · ${col} · ${font}, ${d.textMode} text${hole}`;

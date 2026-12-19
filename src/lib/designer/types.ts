@@ -8,7 +8,7 @@
 
 export const DESIGN_SCHEMA_VERSION = 1;
 
-export type BaseShapeType = "roundedRect" | "circle" | "oval" | "heart" | "star" | "tree" | "tag" | "bone" | "hexagon";
+export type BaseShapeType = "roundedRect" | "circle" | "oval" | "heart" | "star" | "tree" | "tag" | "bone" | "hexagon" | "house" | "cloud" | "shield" | "puzzle" | "dogtag" | "ghost" | "cat" | "dog" | "dino" | "astronaut" | "ninja" | "fox" | "paw" | "controller" | "rings" | "rakhi" | "lotus" | "diya" | "gradcap" | "books" | "dome" | "crescent" | "flower" | "pumpkin" | "gear" | "guitar" | "car" | "bike" | "mug" | "suitcase" | "bird" | "outline";
 export type TextMode = "raised" | "recessed";
 
 export interface Region {
@@ -74,6 +74,10 @@ export interface TemplateConfig {
   colours: string[];
   defaultBaseColour: string;
   defaultDetailColour: string;
+  /** Optional starting colours for decorations and rim (3 or 4 colour designs). */
+  defaultDecoColour?: string;
+  defaultRimColour?: string;
+  /** base price, and twoColour = the charge for each extra colour (2nd, 3rd, 4th). */
   pricing: { base: number; twoColour: number };
   /** Smallest printable stroke width (mm). */
   minFeature: number;
@@ -97,9 +101,14 @@ export interface DesignConfig {
   detailColour: string;
   /** Text, decorations and rim in a second colour. */
   twoColour: boolean;
+  /** Optional own colours for raised decorations and rim (raised text only). Missing or null = the detail colour. */
+  decoColour?: string | null;
+  rimColour?: string | null;
   scale: number;
   /** Keyring hole diameter (mm). */
   holeDiameter?: number;
+  /** Text size per field, as a share (0.4 to 1) of the largest size that fits. */
+  textScale?: Record<string, number>;
 }
 
 export interface Occasion {

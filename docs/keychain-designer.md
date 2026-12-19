@@ -27,7 +27,8 @@ Everything is in millimetres. The model lies on the bed (Z = 0), centred, X = wi
 ### Files
 
 - **STL**: one watertight solid, mm.
-- **3MF**: core spec + base materials. Two colours = two mesh bodies (lower and upper part) under one parent object, each tagged with its colour; the colour-change height is in the metadata `addicraft:colour-change-mm`. Slicers show the two bodies as parts and you assign a filament to each. Colour support depends on the slicer; geometry and scale always load.
+- **3MF**: core spec + base materials. Each colour is its own mesh body under one parent object, tagged with its colour; slicers show them as parts and you assign a filament to each. With exactly two colours the colour-change height is also in the metadata `addicraft:colour-change-mm`. Colour support depends on the slicer; geometry and scale always load.
+- **Up to 4 colours** (raised text only): body, text, decorations and rim, each chosen by the customer (`decoColour`, `rimColour` in the design; missing = same as the text). Price = `pricing.base` + `pricing.twoColour` for each extra colour (₹149 / 179 / 209 / 239 by default). Three or four colours sit side by side at the same height, so they need a multi-colour printer (e.g. AMS); the admin view says so. Engraved text stays at two colours.
 - **Two colours on a single-nozzle printer**: everything above the change height is the second colour. Raised text: change at the top of the base (3 mm). Engraved text: start in the letter colour and change at the floor of the letters (2.4 mm), so the surface is the body colour and the letters show the first colour. The admin view of the designer prints the exact instruction.
 
 Tested: every starter template, raised and engraved, one and two colours, plus 9 tricky names in all 7 fonts (`npm run test:designer`). The STL and 3MF files were also checked with lib3mf in strict mode and sliced with PrusaSlicer 2.7 CLI (all manifold, correct size). Please also open a few in your own slicer and do a test print before launch: a preview that looks right is not proof of printability.
@@ -35,6 +36,20 @@ Tested: every starter template, raised and engraved, one and two colours, plus 9
 ### Starting print targets (check on your printer)
 
 Base 3 mm, raised details 1 mm, engraving 0.6 mm, keyring hole 5 mm with a 2 mm wall, smallest stroke 0.8 mm (0.4 mm nozzle), size 36 to 62 mm. All are per-template settings.
+
+## Adding templates
+
+Admin > Keychain designer > **Add template (paste script)**. The "script" is the template's JSON. Only `slug`, `name`, `occasion`, `shape`, `keyring` and `textFields` are required; everything else falls back to the defaults in `templateDefaults` (`templates.ts`). "Fill in a working example" on that page gives a short one to copy.
+
+On save the server: tidies the JSON (`normaliseTemplate`: drops keys the designer doesn't use such as `category` or `printability`, fills defaults, maps colour names like gold/navy to our ids, drops decorations that have no x/y/size), checks it (`checkTemplate`), checks the occasion and colours exist, and builds the keychain once with its default text. Any problem comes back as a list of what to fix. Each save is a new version.
+
+The script can only use shapes, decorations and fonts that exist in code (listed on the page). A new picture (an animal, a character) is a new shape in `shapes.ts` `baseShape()` or a decoration in `DECORATIONS`; add the id to `BaseShapeType` (types.ts) and `SHAPES` (validate.ts). Shapes are drawn in a ~20 mm box with simple circles, ellipses and polygons, then fitted to `width` × `height`. Every shape must come out as one solid piece.
+
+For built-in templates: add a `template({...})` to `defaultTemplates` in `templates.ts`, then regenerate pictures with `npx tsx tests/render-templates.mts /tmp/t.html raised` and the Playwright snippet in that file's header comment (thumbnails go in `public/designer/templates/<slug>.png`), and run `npm run test:designer`. In admin, **Add N new designs** copies built-in templates that the database doesn't have yet. Deleted templates are not brought back (their saved versions mark them as deleted).
+
+**Delete** (on a template's edit page, type the slug to confirm) removes it for customers at once. Its saved versions stay, so carts and past orders that used it still open and print. To hide it for a while instead, untick "Shown to customers".
+
+Text size: customers can shrink each text field to 40 % of the largest size that fits (`textScale`); the page shows the letter height in mm.
 
 ## API
 

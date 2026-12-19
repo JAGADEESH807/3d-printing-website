@@ -11,8 +11,8 @@ import { downloadBlob, loadFont, loadManifold } from "@/lib/designer/client";
 import { sha256, to3mf, toStl } from "@/lib/designer/exporters";
 import { DESIGNER_FONTS, fontById, fontUrl } from "@/lib/designer/fonts";
 import { decorationById } from "@/lib/designer/shapes";
-import { allowedDecorations, defaultDesign, designPrice, holeLimits, sanitizeDesign, templateColours } from "@/lib/designer/validate";
-import type { DesignConfig, DesignerCatalog, Issue, TemplateRecord } from "@/lib/designer/types";
+import { allowedDecorations, colourPlan, defaultDesign, designPrice, holeLimits, sanitizeDesign, templateColours } from "@/lib/designer/validate";
+import type { DesignConfig, DesignerCatalog, DesignerColour, Issue, TemplateRecord } from "@/lib/designer/types";
 import { DesignerViewer } from "./DesignerViewer";
 
 export interface DesignerProps {
@@ -202,6 +202,8 @@ export function KeychainDesigner({ catalog, initial, admin, dbConnected }: Desig
 
   const occasionTemplates = templates.filter((t) => t.config.occasion === occasion);
   const twoColourAllowed = palette.length > 1;
+  const hasDecoration = Object.values(design.decorations).some(Boolean);
+  const plan = colourPlan(template, sanitized.design);
   const stats = result.stats;
 
   return (
@@ -262,11 +264,7 @@ export function KeychainDesigner({ catalog, initial, admin, dbConnected }: Desig
                   className={`rounded-2xl p-2 text-left ring-2 transition ${r.config.slug === template.slug ? "bg-orange-50 ring-brand" : "bg-stone-50 ring-transparent hover:ring-stone-300"}`}
                 >
                   <div className="relative aspect-square">
-                    {r.config.thumbnail ? (
-                      <Image src={r.config.thumbnail} alt="" fill sizes="160px" className="object-contain p-1" unoptimized={r.config.thumbnail.startsWith("http")} />
-                    ) : (
-                      <span className="grid h-full place-items-center text-4xl">🔑</span>
-                    )}
+                    <Thumb src={r.config.thumbnail} />
                   </div>
                   <p className="mt-1 text-sm font-semibold leading-tight">{r.config.name}</p>
                   <p className="text-xs text-stone-500">from {formatINR(r.config.pricing.base)}</p>
@@ -315,6 +313,22 @@ export function KeychainDesigner({ catalog, initial, admin, dbConnected }: Desig
                       />
                     )}
                   </div>
+                  <div className="mt-2 flex items-center gap-3">
+                    <label htmlFor={`kc-${f.id}-size`} className="shrink-0 text-xs text-stone-500">Text size</label>
+                    <input
+                      id={`kc-${f.id}-size`}
+                      type="range"
+                      min={0.4}
+                      max={1}
+                      step={0.05}
+                      value={design.textScale?.[f.id] ?? 1}
+                      onChange={(e) => update({ textScale: { ...(design.textScale ?? {}), [f.id]: Number(e.target.value) } })}
+                      className="w-full accent-[var(--color-brand)]"
+                    />
+                    <span className="w-24 shrink-0 text-right text-xs text-stone-500">
+                      {stats?.letterHeights[f.id] ? `${stats.letterHeights[f.id].toFixed(1)} mm letters` : ""}
+                    </span>
+                  </div>
                   {issue && (
                     <p id={`kc-${f.id}-issue`} className={`mt-1 text-xs ${issue.level === "error" ? "text-red-600" : "text-amber-700"}`}>{issue.message}</p>
                   )}
@@ -322,7 +336,7 @@ export function KeychainDesigner({ catalog, initial, admin, dbConnected }: Desig
               );
             })}
           </div>
-          <p className="mt-3 text-xs text-stone-500">English letters, numbers and simple punctuation. Long text shrinks to fit.</p>
+          <p className="mt-3 text-xs text-stone-500">English letters, numbers and simple punctuation. Long text shrinks to fit. The largest text size is the biggest that fits; for bigger letters, make the keychain bigger in step 6.</p>
         </Section>
 
         <Section n={4} title="Font and style">
@@ -364,24 +378,31 @@ export function KeychainDesigner({ catalog, initial, admin, dbConnected }: Desig
           )}
         </Section>
 
-        <Section n={5} title="Colours" aside={twoColourAllowed && template.pricing.twoColour > 0 ? <span className="text-xs text-stone-500">Two colours +{formatINR(template.pricing.twoColour)}</span> : null}>
-          <p className="mb-2 text-sm font-medium">Body</p>
-          <div className="flex flex-wrap gap-2">
-            {palette.map((c) => (
-              <Swatch key={c.id} hex={c.hex} name={c.name} selected={design.baseColour === c.id} onClick={() => update({ baseColour: c.id })} />
-            ))}
-          </div>
+        <Section
+          n={5}
+          title="Colours"
+          aside={twoColourAllowed && template.pricing.twoColour > 0 ? <span className="text-xs text-stone-500">+{formatINR(template.pricing.twoColour)} per extra colour</span> : null}
+        >
+          <ColourRow label="Body" palette={palette} value={design.baseColour} onPick={(id) => update({ baseColour: id })} />
           {twoColourAllowed && (
             <>
               <label className="mt-4 flex items-center gap-2 text-sm font-medium">
                 <input type="checkbox" checked={design.twoColour} onChange={(e) => update({ twoColour: e.target.checked })} className="h-4 w-4 accent-[var(--color-brand)]" />
-                Letters and decorations in a second colour
+                More than one colour
               </label>
               {design.twoColour && (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {palette.map((c) => (
-                    <Swatch key={c.id} hex={c.hex} name={c.name} selected={design.detailColour === c.id} onClick={() => update({ detailColour: c.id })} />
-                  ))}
+                <div className="mt-2 space-y-3">
+                  <ColourRow label={design.textMode === "raised" ? "Text" : "Letters"} palette={palette} value={design.detailColour} onPick={(id) => update({ detailColour: id })} />
+                  {design.textMode === "raised" && hasDecoration && (
+                    <ColourRow label="Decorations" palette={palette} value={design.decoColour ?? design.detailColour} onPick={(id) => update({ decoColour: id })} />
+                  )}
+                  {design.textMode === "raised" && template.border.enabled && (
+                    <ColourRow label="Rim" palette={palette} value={design.rimColour ?? design.detailColour} onPick={(id) => update({ rimColour: id })} />
+                  )}
+                  <p className="text-xs text-stone-500">
+                    {plan.count} colour{plan.count === 1 ? "" : "s"} in total (up to 4).
+                    {design.textMode === "recessed" && " Engraved text has two colours: body and letters."}
+                  </p>
                 </div>
               )}
             </>
@@ -503,6 +524,11 @@ export function KeychainDesigner({ catalog, initial, admin, dbConnected }: Desig
                   Two colours: start in {colourName(sanitized.design.textMode === "recessed" ? sanitized.design.detailColour : sanitized.design.baseColour)}, change filament at {stats.colourChangeAt} mm to {colourName(sanitized.design.textMode === "recessed" ? sanitized.design.baseColour : sanitized.design.detailColour)}.
                 </p>
               )}
+              {stats && stats.colourCount > 2 && (
+                <p className="mt-2 text-xs text-stone-300">
+                  {stats.colourCount} colours ({plan.list.map(colourName).join(", ")}): print the 3MF on a multi-colour printer (AMS). Each colour is its own part.
+                </p>
+              )}
               <p className="mt-1 text-xs text-stone-400">{stats ? `${stats.triangles.toLocaleString("en-IN")} triangles, watertight, ${stats.grams} g of PLA at 100% infill` : ""}</p>
             </div>
           )}
@@ -510,4 +536,24 @@ export function KeychainDesigner({ catalog, initial, admin, dbConnected }: Desig
       </div>
     </div>
   );
+}
+
+function ColourRow({ label, palette, value, onPick }: { label: string; palette: DesignerColour[]; value: string; onPick: (id: string) => void }) {
+  return (
+    <div>
+      <p className="mb-2 text-sm font-medium">{label}</p>
+      <div className="flex flex-wrap gap-2">
+        {palette.map((c) => (
+          <Swatch key={c.id} hex={c.hex} name={c.name} selected={value === c.id} onClick={() => onPick(c.id)} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Template picture, or a key if it has none or the file is missing. Not run through the image optimiser, so a new picture shows at once. */
+function Thumb({ src }: { src?: string }) {
+  const [broken, setBroken] = useState(false);
+  if (!src || broken) return <span className="grid h-full place-items-center text-4xl">🔑</span>;
+  return <Image src={src} alt="" fill sizes="160px" className="object-contain p-1" unoptimized onError={() => setBroken(true)} />;
 }

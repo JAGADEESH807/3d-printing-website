@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-// Draws every starter template from above (debug helper): npx tsx tests/render-templates.mts out.html
+// Draws every starter template from above (debug helper): npx tsx tests/render-templates.mts out.html [raised|recessed] [font] [hole]
+// ONLY=slug1,slug2 limits the list. Thumbnails: screenshot each svg[id^=thumb-] with Playwright (omitBackground)
+// into public/designer/templates/<slug>.png.
 import Module from "manifold-3d";
 import opentype from "opentype.js";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -12,11 +14,11 @@ const fonts = new Map(DESIGNER_FONTS.map((f) => { const b = readFileSync(`public
 const hex = (id: string) => defaultColours.find((c) => c.id === id)?.hex ?? "#888";
 let html = `<body style="display:flex;flex-wrap:wrap;gap:12px;font:12px sans-serif;background:#ddd">`;
 const mode = process.argv[3] ?? "raised";
-for (const t of defaultTemplates) {
+for (const t of defaultTemplates.filter((x) => !process.env.ONLY || process.env.ONLY.split(",").includes(x.slug) || (process.env.ONLY === "new" && defaultTemplates.indexOf(x) >= 47))) {
   const d = { ...defaultDesign(t, 1, defaultColours), textMode: mode as any, ...(process.argv[4] ? { font: process.argv[4] } : {}), ...(process.argv[5] ? { holeDiameter: Number(process.argv[5]) } : {}) };
   const r = buildDesign(wasm, (id) => fonts.get(id) as any, t, d);
   let svg = "";
-  if (r.ok) {
+  if (r.stats) {
     const tris: [number, string, string][] = [];
     for (const b of r.bodies) {
       const { positions: p, indices: ix } = b.mesh;
@@ -32,6 +34,6 @@ for (const t of defaultTemplates) {
     svg = tris.map(([, pts, col]) => `<polygon points="${pts}" fill="${col}" stroke="${col}" stroke-width="0.05"/>`).join("");
   }
   html += `<div style="background:#fff;padding:6px;width:300px"><b>${t.slug}</b> ${r.ok ? `${r.stats!.width.toFixed(1)}×${r.stats!.height.toFixed(1)} mm` : ""}<br><span style="color:#b00">${r.issues.map((i) => i.message).join("<br>")}</span>
-  <svg id="thumb-${t.slug}" viewBox="${r.ok ? `${-r.stats!.width / 2 - 3} ${-r.stats!.height / 2 - 3} ${r.stats!.width + 6} ${r.stats!.height + 6}` : "-40 -40 80 80"}" width="300" height="300" style="background:transparent">${svg}</svg></div>`;
+  <svg id="thumb-${t.slug}" viewBox="${r.stats ? `${-r.stats!.width / 2 - 3} ${-r.stats!.height / 2 - 3} ${r.stats!.width + 6} ${r.stats!.height + 6}` : "-40 -40 80 80"}" width="300" height="300" style="background:transparent">${svg}</svg></div>`;
 }
 writeFileSync(process.argv[2] ?? "/tmp/templates.html", html);

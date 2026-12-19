@@ -75,11 +75,15 @@ export async function getDesignerCatalog(): Promise<DesignerCatalog> {
 export async function findTemplate(slug: string, version?: number): Promise<TemplateRecord | null> {
   const { templates, source } = await readDesignerCatalog(true);
   const current = templates.find((t) => t.config.slug === slug) ?? null;
-  if (!current || version == null || version === current.version) return current;
+  if (current && (version == null || version === current.version)) return current;
   const supabase = getServerSupabase();
   if (!supabase || source.templates === "starter") return null;
-  const { data } = await supabase.from("designer_template_versions").select("config").eq("template_slug", slug).eq("version", version).maybeSingle();
-  return data ? { ...current, config: data.config as TemplateConfig, version } : null;
+  // An older version, or a template that was deleted: past designs and orders still rebuild from the saved copy.
+  let q = supabase.from("designer_template_versions").select("config, version").eq("template_slug", slug);
+  q = version == null ? q.order("version", { ascending: false }).limit(1) : q.eq("version", version);
+  const { data } = await q.maybeSingle();
+  if (!data) return null;
+  return { config: data.config as TemplateConfig, version: data.version as number, active: current?.active ?? false, sort: current?.sort ?? 0 };
 }
 
 export class DesignError extends Error {}

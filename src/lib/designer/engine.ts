@@ -2,6 +2,7 @@ import type { CrossSection, Manifold, ManifoldToplevel } from "manifold-3d";
 import { baseShape, placeDecoration, Scope, shapeHelpers, type Geo } from "./shapes";
 import { capHeightRatio, missingCharacters, textOutline, type GlyphFont } from "./text";
 import type { DesignConfig, Issue, TemplateConfig } from "./types";
+import { colourPlan } from "./validate";
 
 /** A triangle mesh in millimetres, Z up. */
 export interface MeshData {
@@ -10,7 +11,8 @@ export interface MeshData {
 }
 
 export interface Body {
-  id: "base" | "detail";
+  /** "base", "detail", or "detail-2", "detail-3" for extra colours. */
+  id: string;
   name: string;
   colour: string; // colour id
   mesh: MeshData;
@@ -30,8 +32,12 @@ export interface BuildResult {
     volumeMm3: number;
     grams: number;
     triangles: number;
-    /** Layer height to swap filament for two colours on a single-nozzle printer. */
+    /** Layer height to swap filament for two colours on a single-nozzle printer (null for 1 or 3+ colours). */
     colourChangeAt: number | null;
+    /** Filament colours used (1 to 4). 3 or more need a multi-material printer. */
+    colourCount: number;
+    /** Cap height of each text field as printed (mm). */
+    letterHeights: Record<string, number>;
   } | null;
 }
 
@@ -71,9 +77,12 @@ export function buildDesign(wasm: ManifoldToplevel, fonts: (id: string) => Glyph
       return fail();
     }
 
-    // 1. The body outline, scaled by the customer's size choice.
-    const outline = s.t(baseShape(g, t.shape).scale(k));
-    // 2. Decorations.
+    const isOutline = t.shape.type === "outline";
+    const holeR = (d.holeDiameter ?? t.keyring.diameter) / 2;
+    const keepOutR = holeR + Math.max(1, t.keyring.wall * 0.6);
+
+    // 1. Decorations, at their anchors. On "outline" templates the anchor is measured from
+    //    the top-right corner of the text instead, so the decoration follows the letters.
     const decoParts: CrossSection[] = [];
     for (const a of t.decorations) {
       const id = d.decorations[a.id];
@@ -81,33 +90,43 @@ export function buildDesign(wasm: ManifoldToplevel, fonts: (id: string) => Glyph
       const cs = placeDecoration(g, id, a.size * k, a.x * k, a.y * k, a.rotation ?? 0);
       if (cs) decoParts.push(cs);
     }
-    const deco2d = decoParts.length ? union(g, decoParts) : null;
+    let deco2d = decoParts.length ? union(g, decoParts) : null;
 
-    const holeR = (d.holeDiameter ?? t.keyring.diameter) / 2;
-    // A bigger hole than designed moves inward by the extra radius, so the loop doesn't bulge past the edge.
-    const grow = holeR - t.keyring.diameter / 2;
-    const toCentre = Math.hypot(t.keyring.x, t.keyring.y) || 1;
-    // Move in as far as the extra radius allows without running into a decoration.
-    const keepOutR = holeR + Math.max(1, t.keyring.wall * 0.6);
-    let shift = Math.max(0, grow);
-    for (; shift > 0; shift = Math.max(0, shift - 0.25)) {
-      const x = t.keyring.x * k - (t.keyring.x / toCentre) * shift;
-      const y = t.keyring.y * k - (t.keyring.y / toCentre) * shift;
-      if (!deco2d || area(s.t(CS.intersection(deco2d, circle(g, keepOutR, x, y, 48)))) < 0.01) break;
+    // 2. The body outline, scaled by the customer's size choice, and the keyring hole.
+    //    "outline" templates hug the text instead, so they are built after it (step 4).
+    let outline: CrossSection | null = null;
+    let hx = 0;
+    let hy = 0;
+    let allowed: CrossSection | null = null;
+    let inner: CrossSection | null = null;
+    let holeKeepOut: CrossSection | null = null;
+    const placeHole = (x: number, y: number) => {
+      hx = x;
+      hy = y;
+      holeKeepOut = circle(g, keepOutR, hx, hy, 48);
+    };
+    if (!isOutline) {
+      outline = s.t(baseShape(g, t.shape).scale(k));
+      // A bigger hole than designed moves inward by the extra radius, so the loop doesn't
+      // bulge past the edge, as far as it can without running into a decoration.
+      const grow = holeR - t.keyring.diameter / 2;
+      const toCentre = Math.hypot(t.keyring.x, t.keyring.y) || 1;
+      let shift = Math.max(0, grow);
+      for (; shift > 0; shift = Math.max(0, shift - 0.25)) {
+        const x = t.keyring.x * k - (t.keyring.x / toCentre) * shift;
+        const y = t.keyring.y * k - (t.keyring.y / toCentre) * shift;
+        if (!deco2d || area(s.t(CS.intersection(deco2d, circle(g, keepOutR, x, y, 48)))) < 0.01) break;
+      }
+      placeHole(t.keyring.x * k - (t.keyring.x / toCentre) * shift, t.keyring.y * k - (t.keyring.y / toCentre) * shift);
+      inner = s.t(outline.offset(-(t.border.enabled ? t.border.width + 0.6 : 0.8), "Round", 2, 48));
+      const decoClear = deco2d ? s.t(deco2d.offset(1.2, "Round", 2, 24)) : null;
+      allowed = difference(g, decoClear ? difference(g, inner, decoClear) : inner, holeKeepOut!);
     }
-    const hx = t.keyring.x * k - (t.keyring.x / toCentre) * shift;
-    const hy = t.keyring.y * k - (t.keyring.y / toCentre) * shift;
-    const loop = circle(g, holeR + t.keyring.wall, hx, hy, 64);
-    const body2d = union(g, [outline, loop]);
-    const hole2d = circle(g, holeR, hx, hy, 48);
-    const holeKeepOut = circle(g, keepOutR, hx, hy, 48);
-    const inner = s.t(outline.offset(-(t.border.enabled ? t.border.width + 0.6 : 0.8), "Round", 2, 48));
 
-    // 3. Text: each field is scaled to fit its safe area, then shrunk or slid sideways
-    // until it clears the keyring hole, the decorations and the edge.
-    const decoClear = deco2d ? s.t(deco2d.offset(1.2, "Round", 2, 24)) : null;
-    const allowed = difference(g, decoClear ? difference(g, inner, decoClear) : inner, holeKeepOut);
+    // 3. Text: each field is scaled to fit its safe area (times the customer's text size),
+    //    then shrunk or slid sideways until it clears the keyring hole, decorations and edge.
     const textParts: CrossSection[] = [];
+    const letterHeights: Record<string, number> = {};
     const capRatio = capHeightRatio(font);
     for (const f of t.textFields) {
       const value = (d.texts[f.id] ?? "").trim();
@@ -125,30 +144,33 @@ export function buildDesign(wasm: ManifoldToplevel, fonts: (id: string) => Glyph
       const r = { x: f.region.x * k, y: f.region.y * k, w: f.region.w * k, h: f.region.h * k };
       const capAt10 = capRatio * 10;
       const fitFactor = Math.min(r.w / bw, r.h / bh, f.maxSize / capAt10);
+      if (capAt10 * fitFactor < f.minSize - 1e-6) {
+        issues.push({ level: "error", field: f.id, message: `"${value}" is too long to print clearly here (letters would be ${(capAt10 * fitFactor).toFixed(1)} mm tall, minimum ${f.minSize} mm). Shorten it or make the keychain bigger.` });
+        continue;
+      }
+      // Customer's text size: a share of the largest size that fits, never below the minimum.
+      const wanted = Math.min(1, Math.max(0.4, d.textScale?.[f.id] ?? 1));
+      const startFactor = Math.max(fitFactor * wanted, f.minSize / capAt10);
       const centred = s.t(raw.translate([-(b.min[0] + b.max[0]) / 2, -(b.min[1] + b.max[1]) / 2]));
       let placed: CrossSection | null = null;
-      let factor = fitFactor;
+      let factor = startFactor;
       for (let step = 0; step < 16 && capAt10 * factor >= f.minSize - 1e-6; step++, factor *= 0.95) {
         const scaled = s.t(centred.scale(factor));
         const slack = Math.max(0, (r.w - bw * factor) / 2);
         for (const dx of slack > 0.1 ? [0, slack, -slack, slack / 2, -slack / 2] : [0]) {
           const candidate = s.t(scaled.translate([r.x + dx, r.y]));
-          if (area(difference(g, candidate, allowed)) < 0.02) {
+          if (!allowed || area(difference(g, candidate, allowed)) < 0.02) {
             placed = candidate;
             break;
           }
         }
         if (placed) break;
       }
-      const letterHeight = capAt10 * (placed ? factor : fitFactor);
-      if (!placed && capAt10 * fitFactor < f.minSize - 1e-6) {
-        issues.push({ level: "error", field: f.id, message: `"${value}" is too long to print clearly here (letters would be ${letterHeight.toFixed(1)} mm tall, minimum ${f.minSize} mm). Shorten it or make the keychain bigger.` });
-        continue;
-      }
       if (!placed) {
         issues.push({ level: "error", field: f.id, message: `"${value}" doesn't fit next to the keyring hole and decorations. Shorten it, remove a decoration, use a smaller hole or make the keychain bigger.` });
         continue;
       }
+      letterHeights[f.id] = Math.round(capAt10 * factor * 10) / 10;
       textParts.push(s.t(placed));
       // Strokes thinner than the printer can make disappear in an opening.
       const half = t.minFeature / 2;
@@ -159,19 +181,48 @@ export function buildDesign(wasm: ManifoldToplevel, fonts: (id: string) => Glyph
     }
     const text2d = textParts.length ? union(g, textParts) : null;
 
-    // 4. Rim, kept clear of the keyring hole.
-    const rim2d = t.border.enabled ? difference(g, difference(g, outline, s.t(outline.offset(-t.border.width, "Round", 2, 48))), holeKeepOut) : null;
+    // 4. Outline templates: the body follows the letters (like a sticker), hole on the left.
+    if (isOutline) {
+      if (deco2d && text2d) {
+        const tb = text2d.bounds();
+        deco2d = s.t(deco2d.translate([tb.max[0], tb.max[1]]));
+        if (area(s.t(CS.intersection(s.t(deco2d.offset(0.8, "Round", 2, 24)), text2d))) > 0.01)
+          issues.push({ level: "error", message: "A decoration touches the text. Pick a smaller decoration or remove it." });
+      }
+      const art = [text2d, deco2d].filter(Boolean) as CrossSection[];
+      if (!art.length) {
+        if (!issues.some((i) => i.level === "error")) issues.push({ level: "error", message: "Please enter some text." });
+        return fail();
+      }
+      const pad = (t.shape.cornerRadius ?? 2.5) * k;
+      // Close small gaps between letters and lines so the body is one piece.
+      const merged = s.t(s.t(union(g, art).offset(pad + 2.5, "Round", 2, 48)).offset(-2.5, "Round", 2, 48));
+      outline = merged;
+      const ab = union(g, art).bounds();
+      placeHole(ab.min[0] - holeR - 1.6, (ab.min[1] + ab.max[1]) / 2);
+      inner = s.t(outline.offset(-0.8, "Round", 2, 48));
+    }
+    const loop = circle(g, holeR + t.keyring.wall, hx, hy, 64);
+    // Offsetting can leave specks a few microns wide; they would print as loose crumbs.
+    const pieces2d = union(g, [outline!, loop]).decompose();
+    pieces2d.forEach((p) => s.t(p));
+    const body2d = union(g, pieces2d.filter((p) => p.area() > 0.5));
+    const hole2d = circle(g, holeR, hx, hy, 48);
+    const keepOut = holeKeepOut!;
+
+    // Rim, kept clear of the keyring hole.
+    const rim2d = t.border.enabled ? difference(g, difference(g, outline!, s.t(outline!.offset(-t.border.width, "Round", 2, 48))), keepOut) : null;
 
     // 5. Placement checks.
     const artwork = [text2d, deco2d].filter(Boolean) as CrossSection[];
     for (const part of artwork) {
-      if (area(s.t(CS.intersection(part, holeKeepOut))) > 0.01) {
+      if (area(s.t(CS.intersection(part, keepOut))) > 0.01) {
         issues.push({ level: "error", message: "Text or a decoration runs into the keyring hole. Shorten the text or pick a smaller decoration." });
         break;
       }
     }
     for (const part of artwork) {
-      const outside = area(difference(g, part, inner));
+      const outside = area(difference(g, part, inner!));
       if (outside > 0.05) {
         issues.push({ level: "error", message: "Some text or decoration runs off the edge. Shorten the text or choose a bigger size." });
         break;
@@ -220,25 +271,49 @@ export function buildDesign(wasm: ManifoldToplevel, fonts: (id: string) => Glyph
     // Raised text: the change is at the top of the base, so letters, decorations and rim take the detail colour.
     // Recessed text: the change is at the bottom of the letters, so the top skin takes the detail colour
     // and the letters show the base colour.
-    const changeAt = d.twoColour ? (recessed ? T - D : T) : null;
-    const splitZ = changeAt ?? T;
+    const plan = colourPlan(t, d);
+    const changeAt = d.twoColour && plan.count === 2 ? (recessed ? T - D : T) : null;
+    const splitZ = d.twoColour ? (recessed ? T - D : T) : T;
     const below = s.t(body2d.extrude(splitZ));
     const base = s.t(M.difference(below, holeCut));
-    const aboveParts: Manifold[] = [];
-    if (splitZ < T) {
-      let skin = s.t(s.t(body2d.extrude(T - splitZ)).translate([0, 0, splitZ]));
-      if (recessCut) skin = s.t(M.difference(skin, recessCut));
-      aboveParts.push(skin);
-    }
-    if (hasRaised) aboveParts.push(s.t(s.t(raised2d.extrude(H)).translate([0, 0, T])));
-    const detail = aboveParts.length ? s.t(M.difference(s.t(M.union(aboveParts)), holeCut)) : null;
     // Recessed: the letters' floor is the lower part, so it takes the letter colour and the
     // top skin takes the body colour. Seen from above, both modes match the customer's choice.
     const lowerColour = recessed && d.twoColour ? d.detailColour : d.baseColour;
-    const upperColour = recessed || !d.twoColour ? d.baseColour : d.detailColour;
     const bodies: Body[] = [{ id: "base", name: recessed && d.twoColour ? "Lower layers (letter colour)" : "Base", colour: lowerColour, mesh: toMesh(base) }];
-    if (detail && !detail.isEmpty())
-      bodies.push({ id: "detail", name: recessed ? "Top layers" : "Raised details", colour: upperColour, mesh: toMesh(detail) });
+    if (recessed) {
+      if (splitZ < T) {
+        let skin = s.t(s.t(body2d.extrude(T - splitZ)).translate([0, 0, splitZ]));
+        if (recessCut) skin = s.t(M.difference(skin, recessCut));
+        skin = s.t(M.difference(skin, holeCut));
+        if (!skin.isEmpty()) bodies.push({ id: "detail", name: "Top layers", colour: d.baseColour, mesh: toMesh(skin) });
+      }
+    } else if (hasRaised) {
+      // Raised parts on top of the base, one body per colour (text, decorations, rim).
+      // With one or two colours this is a single "detail" body (a filament change at the base top).
+      const groups = new Map<string, CrossSection[]>();
+      const add = (cs: CrossSection | null, colour: string) => {
+        if (cs && !cs.isEmpty()) groups.set(colour, [...(groups.get(colour) ?? []), cs]);
+      };
+      add(text2d, d.twoColour ? plan.text : d.baseColour);
+      add(deco2d, d.twoColour ? plan.deco : d.baseColour);
+      add(rim2d, d.twoColour ? plan.rim : d.baseColour);
+      let taken: CrossSection | null = null;
+      let n = 0;
+      for (const [colour, parts] of groups) {
+        let area2d = union(g, parts);
+        if (taken) area2d = difference(g, area2d, taken);
+        taken = taken ? union(g, [taken, area2d]) : area2d;
+        const solid = s.t(M.difference(s.t(s.t(area2d.extrude(H)).translate([0, 0, T])), holeCut));
+        if (solid.isEmpty()) continue;
+        n++;
+        bodies.push({
+          id: n === 1 ? "detail" : `detail-${n}`,
+          name: groups.size === 1 ? "Raised details" : colour === plan.text ? "Raised text" : colour === plan.deco ? "Decorations" : "Rim",
+          colour,
+          mesh: toMesh(solid),
+        });
+      }
+    }
 
     const box = print.boundingBox();
     const volume = print.volume();
@@ -256,6 +331,8 @@ export function buildDesign(wasm: ManifoldToplevel, fonts: (id: string) => Glyph
         grams: Math.round(((volume / 1000) * PLA_DENSITY) * 10) / 10,
         triangles: printMesh.indices.length / 3,
         colourChangeAt: changeAt === null ? null : Math.round(changeAt * 100) / 100,
+        colourCount: d.twoColour ? plan.count : 1,
+        letterHeights,
       },
     };
   } catch (e) {
