@@ -326,7 +326,7 @@ export async function updateOrder(_prev: ActionState, f: FormData): Promise<Acti
 
   // Marking an unpaid order as paid runs the same steps as an online payment (stock, promo use).
   if (paymentStatus === "paid" && before.payment_status !== "paid") {
-    await markOrderPaid({ id }, null, note || "Payment confirmed by admin");
+    await markOrderPaid({ id }, null, note || "Payment confirmed by admin", { notify: false });
   }
   const { error } = await db()
     .from("orders")

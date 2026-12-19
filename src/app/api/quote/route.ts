@@ -2,6 +2,7 @@ import { readMaterials } from "@/lib/db/catalog";
 import { ACCEPTED_EXTENSIONS, fileExtension } from "@/lib/model";
 import { getServerSupabase, MODELS_BUCKET } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/supabase/auth-server";
+import { adminLink, esc, notify, rupees } from "@/lib/notify";
 
 const str = (v: unknown, max = 500) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -74,6 +75,18 @@ export async function POST(request: Request) {
     console.error("Saving quote request failed", error);
     return Response.json({ error: "We couldn't save your request. Please try again or message us on WhatsApp." }, { status: 500 });
   }
+  notify("quote_new", async () => {
+    const s = row.size_mm;
+    return [
+      "📐 <b>New quote request</b>",
+      `<b>${esc(reference)}</b> · estimate ${row.estimate_total ? rupees(row.estimate_total) : "n/a"}`,
+      `${esc(row.name)} · +91 ${esc(row.phone)} · PIN ${esc(row.pincode)}`,
+      `File: ${esc(row.file_name)}`,
+      `${esc(materials.find((m) => m.id === row.material)?.name ?? row.material)}${row.colour ? `, ${esc(row.colour)}` : ""} · qty ${row.quantity}${row.infill ? ` · infill ${Math.round(row.infill * 100)}%` : ""}`,
+      s?.x ? `Size: ${Math.round(s.x)} × ${Math.round(s.y ?? 0)} × ${Math.round(s.z ?? 0)} mm` : "",
+      row.notes ? `Notes: ${esc(row.notes)}` : "",
+    ].filter(Boolean).join("\n") + (await adminLink("/admin/quotes", "Open quotes"));
+  });
 
   const { data: signed, error: signError } = await supabase.storage
     .from(MODELS_BUCKET)

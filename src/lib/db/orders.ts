@@ -1,4 +1,5 @@
 import "server-only";
+import { notifyLowStock, notifyNewOrder, notifyPayment } from "./order-notify";
 import { readSettings } from "./catalog";
 import { toProduct, toPromo } from "./mappers";
 import { getServerSupabase } from "@/lib/supabase/server";
@@ -214,6 +215,7 @@ export async function createOrder(input: CheckoutInput, userId: string | null = 
   await supabase.from("order_events").insert({ order_id: order.id, status: isCod ? "placed" : "pending_payment", note: isCod ? "Order placed (cash on delivery)" : "Order created, awaiting payment" });
   if (quoteRow) await supabase.from("quote_requests").update({ order_id: order.id }).eq("id", quoteRow.id);
   if (isCod) await onOrderConfirmed(order.id);
+  notifyNewOrder(order.id, method);
 
   let razorpay: { keyId: string; orderId: string; amount: number } | null = null;
   if (method === "online") {
@@ -225,22 +227,31 @@ export async function createOrder(input: CheckoutInput, userId: string | null = 
   return { orderNumber: order.order_number as string, token: order.access_token as string, total: order.total as number, razorpay };
 }
 
+/** Stock level at or below which the owner gets a low-stock notification. */
+const LOW_STOCK = 2;
+
 /** Runs once an order is confirmed (COD placed or payment received): stock and promo usage. */
 async function onOrderConfirmed(orderId: string) {
   const supabase = getServerSupabase()!;
   const { data: order } = await supabase.from("orders").select("promo_code, quote_reference").eq("id", orderId).single();
   if (order?.promo_code) await supabase.rpc("use_promo_code", { p_code: order.promo_code });
   const { data: items } = await supabase.from("order_items").select("product_id, quantity").eq("order_id", orderId);
+  const low: { name: string; stock: number }[] = [];
   for (const item of items ?? []) {
     if (!item.product_id) continue;
-    const { data: p } = await supabase.from("products").select("stock").eq("id", item.product_id).single();
-    if (p && p.stock !== null) await supabase.from("products").update({ stock: Math.max(0, p.stock - item.quantity) }).eq("id", item.product_id);
+    const { data: p } = await supabase.from("products").select("stock, name").eq("id", item.product_id).single();
+    if (p && p.stock !== null) {
+      const stock = Math.max(0, p.stock - item.quantity);
+      await supabase.from("products").update({ stock }).eq("id", item.product_id);
+      if (stock <= LOW_STOCK) low.push({ name: p.name, stock });
+    }
   }
+  notifyLowStock(low);
   if (order?.quote_reference) await supabase.from("quote_requests").update({ status: "paid" }).eq("reference", order.quote_reference);
 }
 
 /** Marks an order paid. Safe to call more than once (Checkout callback and webhook). */
-export async function markOrderPaid(where: { id?: string; razorpayOrderId?: string }, paymentId: string | null, note: string) {
+export async function markOrderPaid(where: { id?: string; razorpayOrderId?: string }, paymentId: string | null, note: string, opts: { notify?: boolean } = {}) {
   const supabase = getServerSupabase();
   if (!supabase) return false;
   let q = supabase.from("orders").update({ payment_status: "paid", status: "placed", razorpay_payment_id: paymentId, updated_at: new Date().toISOString() }).neq("payment_status", "paid");
@@ -250,6 +261,7 @@ export async function markOrderPaid(where: { id?: string; razorpayOrderId?: stri
   if (!updated) return false;
   await supabase.from("order_events").insert({ order_id: updated.id, status: "placed", note });
   await onOrderConfirmed(updated.id);
+  if (opts.notify !== false) notifyPayment(updated.id, note);
   return true;
 }
 

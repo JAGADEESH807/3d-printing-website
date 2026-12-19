@@ -7,6 +7,8 @@ import { indianStates } from "@/lib/types";
 import { Card, Loading, NotConnected, PageTitle, inputClass, labelClass } from "@/components/admin/ui";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { saveCategories, saveMaterials, saveSettings } from "../../actions";
+import { NOTIFY_EVENTS, readNotificationConfig, telegramLinkCode } from "@/lib/notify";
+import { TelegramSettings } from "@/components/admin/TelegramSettings";
 
 export const metadata = { title: "Settings and pricing" };
 
@@ -15,7 +17,7 @@ export default function SettingsPage() {
     <>
       <PageTitle title="Settings and pricing" />
       <nav className="-mt-3 mb-6 flex flex-wrap gap-2 text-sm">
-        {[["#pricing", "Custom print pricing"], ["#materials", "Materials"], ["#shipping", "Shipping and COD"], ["#business", "Business details"], ["#categories", "Shop categories"]].map(([h, l]) => (
+        {[["#pricing", "Custom print pricing"], ["#materials", "Materials"], ["#shipping", "Shipping and COD"], ["#business", "Business details"], ["#categories", "Shop categories"], ["#notifications", "Telegram notifications"]].map(([h, l]) => (
           <a key={h} href={h} className="rounded-full bg-white px-3 py-1 font-semibold ring-1 ring-stone-200 hover:ring-stone-400">{l}</a>
         ))}
       </nav>
@@ -39,7 +41,7 @@ function Field({ label, name, defaultValue, type = "text", step, hint, className
 async function Content() {
   await requireAdmin();
   if (!getServerSupabase()) return <NotConnected />;
-  const [s, materials, categories] = await Promise.all([readSettings(), readMaterials(true), readCategories()]);
+  const [s, materials, categories, nc] = await Promise.all([readSettings(), readMaterials(true), readCategories(), readNotificationConfig()]);
   const { business: b, pricing: p, shipping: sh } = s;
   const pla = materials.find((m) => m.active) ?? materials[0];
   const examples = pla
@@ -227,6 +229,22 @@ async function Content() {
             ))}
           </div>
         </ActionForm>
+      </Card>
+
+      <Card title="Telegram notifications">
+        <div id="notifications" className="scroll-mt-24" />
+        <p className="mb-4 text-sm text-stone-600">Get a Telegram message for new orders, payments, quote requests and more.</p>
+        <TelegramSettings
+          view={{
+            hasToken: Boolean(nc.token),
+            tokenHint: nc.token ? `…${nc.token.slice(-4)}` : "",
+            linkCode: nc.token ? telegramLinkCode(nc.token) : "",
+            tokenFromEnv: nc.tokenFromEnv,
+            chatIds: nc.chatIds.join(", "),
+            chatIdsFromEnv: nc.chatIdsFromEnv,
+            events: NOTIFY_EVENTS.map((e) => ({ key: e.key, label: e.label, on: nc.events[e.key] })),
+          }}
+        />
       </Card>
     </div>
   );
