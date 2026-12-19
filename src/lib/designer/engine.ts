@@ -73,15 +73,6 @@ export function buildDesign(wasm: ManifoldToplevel, fonts: (id: string) => Glyph
 
     // 1. The body outline, scaled by the customer's size choice.
     const outline = s.t(baseShape(g, t.shape).scale(k));
-    const holeR = (d.holeDiameter ?? t.keyring.diameter) / 2;
-    const hx = t.keyring.x * k;
-    const hy = t.keyring.y * k;
-    const loop = circle(g, holeR + t.keyring.wall, hx, hy, 64);
-    const body2d = union(g, [outline, loop]);
-    const hole2d = circle(g, holeR, hx, hy, 48);
-    const holeKeepOut = circle(g, holeR + Math.max(1, t.keyring.wall * 0.6), hx, hy, 48);
-    const inner = s.t(outline.offset(-(t.border.enabled ? t.border.width + 0.6 : 0.8), "Round", 2, 48));
-
     // 2. Decorations.
     const decoParts: CrossSection[] = [];
     for (const a of t.decorations) {
@@ -91,6 +82,26 @@ export function buildDesign(wasm: ManifoldToplevel, fonts: (id: string) => Glyph
       if (cs) decoParts.push(cs);
     }
     const deco2d = decoParts.length ? union(g, decoParts) : null;
+
+    const holeR = (d.holeDiameter ?? t.keyring.diameter) / 2;
+    // A bigger hole than designed moves inward by the extra radius, so the loop doesn't bulge past the edge.
+    const grow = holeR - t.keyring.diameter / 2;
+    const toCentre = Math.hypot(t.keyring.x, t.keyring.y) || 1;
+    // Move in as far as the extra radius allows without running into a decoration.
+    const keepOutR = holeR + Math.max(1, t.keyring.wall * 0.6);
+    let shift = Math.max(0, grow);
+    for (; shift > 0; shift = Math.max(0, shift - 0.25)) {
+      const x = t.keyring.x * k - (t.keyring.x / toCentre) * shift;
+      const y = t.keyring.y * k - (t.keyring.y / toCentre) * shift;
+      if (!deco2d || area(s.t(CS.intersection(deco2d, circle(g, keepOutR, x, y, 32)))) < 0.01) break;
+    }
+    const hx = t.keyring.x * k - (t.keyring.x / toCentre) * shift;
+    const hy = t.keyring.y * k - (t.keyring.y / toCentre) * shift;
+    const loop = circle(g, holeR + t.keyring.wall, hx, hy, 64);
+    const body2d = union(g, [outline, loop]);
+    const hole2d = circle(g, holeR, hx, hy, 48);
+    const holeKeepOut = circle(g, keepOutR, hx, hy, 48);
+    const inner = s.t(outline.offset(-(t.border.enabled ? t.border.width + 0.6 : 0.8), "Round", 2, 48));
 
     // 3. Text: each field is scaled to fit its safe area, then shrunk or slid sideways
     // until it clears the keyring hole, the decorations and the edge.
