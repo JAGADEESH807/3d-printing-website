@@ -93,7 +93,7 @@ export function buildDesign(wasm: ManifoldToplevel, fonts: (id: string) => Glyph
     for (; shift > 0; shift = Math.max(0, shift - 0.25)) {
       const x = t.keyring.x * k - (t.keyring.x / toCentre) * shift;
       const y = t.keyring.y * k - (t.keyring.y / toCentre) * shift;
-      if (!deco2d || area(s.t(CS.intersection(deco2d, circle(g, keepOutR, x, y, 32)))) < 0.01) break;
+      if (!deco2d || area(s.t(CS.intersection(deco2d, circle(g, keepOutR, x, y, 48)))) < 0.01) break;
     }
     const hx = t.keyring.x * k - (t.keyring.x / toCentre) * shift;
     const hy = t.keyring.y * k - (t.keyring.y / toCentre) * shift;

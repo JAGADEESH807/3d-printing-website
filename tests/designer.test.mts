@@ -14,7 +14,7 @@ import { unzipSync, strFromU8 } from "fflate";
 import { buildDesign } from "../src/lib/designer/engine.ts";
 import { DESIGNER_FONTS } from "../src/lib/designer/fonts.ts";
 import { defaultColours, defaultTemplates } from "../src/lib/designer/templates.ts";
-import { checkTemplate, defaultDesign, sanitizeDesign } from "../src/lib/designer/validate.ts";
+import { allowedDecorations, checkTemplate, defaultDesign, holeLimits, sanitizeDesign } from "../src/lib/designer/validate.ts";
 import { to3mf, toStl } from "../src/lib/designer/exporters.ts";
 import type { GlyphFont } from "../src/lib/designer/text.ts";
 
@@ -156,6 +156,23 @@ test("text never touches decorations or the hole, at every hole size", async () 
         // Either it builds cleanly or it says clearly why not.
         if (!r.ok) assert.ok(r.issues.some((i) => i.level === "error" && /doesn't fit|too long/.test(i.message)), `${label}: ${r.issues.map((i) => i.message).join("; ")}`);
         else assertWatertight(r.printMesh!.positions, r.printMesh!.indices, label);
+      }
+    }
+  }
+});
+
+test("every allowed decoration works with every hole size", async () => {
+  const wasm = await Module();
+  wasm.setup();
+  for (const t of defaultTemplates) {
+    const { min, max } = holeLimits(t);
+    for (const a of t.decorations) {
+      for (const deco of allowedDecorations(t, a.id)) {
+        for (let hole = min; hole <= max; hole += 0.5) {
+          const d = { ...defaultDesign(t, 1, defaultColours), holeDiameter: hole, decorations: { ...defaultDesign(t, 1, defaultColours).decorations, [a.id]: deco } };
+          const r = buildDesign(wasm, fontOf, t, d);
+          assert.ok(r.ok, `${t.slug} ${deco} hole ${hole}: ${r.issues.map((i) => i.message).join("; ")}`);
+        }
       }
     }
   }
