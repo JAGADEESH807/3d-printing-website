@@ -23,7 +23,7 @@ function useSignedIn() {
 const nav = [
   { href: "/quote", label: "Instant quote" },
   { href: "/shop", label: "Shop" },
-  { href: "/designer", label: "Keychain designer" },
+  { href: "/designer", label: "Keychain designer", short: "Keychains" },
   { href: "/services", label: "Services" },
   { href: "/materials", label: "Materials" },
   { href: "/track", label: "Track order" },
@@ -93,11 +93,11 @@ export function Header({ name, announcement, logoUrl, tagline }: { name: string;
               <NavLink
                 key={item.href}
                 href={item.href}
-                className="rounded-full px-3.5 py-1.5 transition-colors"
+                className="whitespace-nowrap rounded-full px-2.5 py-1.5 transition-colors xl:px-3.5"
                 activeClass="bg-stone-900 text-white"
                 idleClass="text-stone-700 hover:bg-orange-50 hover:text-brand"
               >
-                {item.label}
+                {"short" in item ? item.short : item.label}
               </NavLink>
             ))}
           </nav>
