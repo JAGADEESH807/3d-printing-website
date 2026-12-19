@@ -161,13 +161,18 @@ export function QuoteForm({
       <div>
         <label
           htmlFor="model-file"
-          className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-stone-300 bg-white p-8 text-center hover:border-brand"
+          className="group relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed border-stone-300 bg-white p-8 text-center transition hover:border-brand hover:bg-orange-50/40 sm:p-10"
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();
             onFile(e.dataTransfer.files?.[0]);
           }}
         >
+          <span className="mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-orange-500 to-orange-700 text-white shadow-lg shadow-orange-500/30 transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            </svg>
+          </span>
           <span className="text-lg font-semibold">
             {fileName ? `Selected: ${fileName}` : "Drop your 3D file here or tap to choose"}
           </span>

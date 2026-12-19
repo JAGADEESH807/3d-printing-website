@@ -24,7 +24,7 @@ export function ProductImage({
         sizes={sizes}
         priority={priority}
         unoptimized={url.endsWith(".svg") || url.startsWith("http://localhost")}
-        className="object-cover transition duration-500 group-hover:scale-105"
+        className="object-cover transition duration-700 ease-out group-hover:scale-110"
       />
     </div>
   );

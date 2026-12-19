@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/PageHeader";
 import Link from "next/link";
 import { getSettings } from "@/lib/db/catalog";
 
@@ -7,10 +8,10 @@ export const metadata: Metadata = { title: "About us" };
 export default async function AboutPage() {
   const { business } = await getSettings();
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
-      <p className="text-sm font-semibold uppercase tracking-wide text-brand">About</p>
-      <h1 className="mt-1 text-4xl font-black tracking-tight">Made layer by layer in {business.city}</h1>
-      <div className="mt-6 space-y-4 text-lg leading-relaxed text-stone-700">
+    <>
+    <PageHeader narrow eyebrow="About" title={<>Made <span className="text-gradient">layer by layer</span> in {business.city}</>} />
+    <div className="mx-auto max-w-3xl px-4 pb-12 pt-10">
+      <div data-reveal className="space-y-4 text-lg leading-relaxed text-stone-700">
         <p>
           {business.name} is a 3D printing studio in {business.city}. We help students, makers, startups and families turn
           ideas into real objects, from a single replacement knob to a batch of a thousand prototype parts.
@@ -24,9 +25,10 @@ export default async function AboutPage() {
         </p>
       </div>
       <div className="mt-8 flex gap-3">
-        <Link href="/quote" className="rounded-full bg-brand px-6 py-3 font-semibold text-white">Start a print</Link>
-        <Link href="/contact" className="rounded-full border border-stone-300 bg-white px-6 py-3 font-semibold">Contact us</Link>
+        <Link href="/quote" className="btn btn-primary">Start a print</Link>
+        <Link href="/contact" className="btn btn-ghost">Contact us</Link>
       </div>
     </div>
+    </>
   );
 }

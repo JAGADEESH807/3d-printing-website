@@ -13,7 +13,7 @@ export function ProductCard({ product }: { product: Product }) {
   return (
     <Link
       href={`/shop/${product.slug}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white transition hover:-translate-y-0.5 hover:shadow-lg"
+      className="group lift flex w-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white sm:rounded-3xl"
     >
       <div className="relative">
         <ProductImage src={product.images[0]} alt={product.name} className="aspect-square" />
@@ -29,9 +29,13 @@ export function ProductCard({ product }: { product: Product }) {
             {product.videoUrl && <span className="rounded-full bg-white/90 px-2 py-0.5 text-xs font-semibold text-stone-800 shadow-sm">▶ Video</span>}
           </span>
         )}
+        <span className="absolute bottom-3 right-3 hidden translate-y-2 items-center gap-1 rounded-full bg-stone-900/90 px-3 py-1.5 text-xs font-semibold text-white opacity-0 backdrop-blur transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 sm:flex">
+          View
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+        </span>
       </div>
-      <div className="flex flex-1 flex-col p-4">
-        <p className="font-semibold leading-snug group-hover:text-brand">{product.name}</p>
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <p className="text-sm font-semibold leading-snug transition-colors group-hover:text-brand sm:text-base">{product.name}</p>
         <p className="mt-1 text-xs text-stone-500">
           {product.material}
           {product.sizeCm ? ` · ${product.sizeCm} cm` : ""}
@@ -42,7 +46,7 @@ export function ProductCard({ product }: { product: Product }) {
           </p>
         ) : null}
         <p className="mt-auto pt-2">
-          <span className="font-bold">{formatINR(product.price)}</span>
+          <span className="font-display text-lg font-bold">{formatINR(product.price)}</span>
           {off > 0 && <span className="ml-2 text-sm text-stone-400 line-through">{formatINR(product.compareAtPrice!)}</span>}
         </p>
       </div>

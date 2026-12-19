@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/PageHeader";
 import Link from "next/link";
 import { getSettings } from "@/lib/db/catalog";
 
@@ -28,15 +29,16 @@ export default async function FaqPage() {
     mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
   };
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <h1 className="text-4xl font-black tracking-tight">Frequently asked questions</h1>
-      <div className="mt-8 divide-y divide-stone-200 rounded-3xl bg-white ring-1 ring-stone-200">
+    <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+    <PageHeader narrow eyebrow="Help" title="Frequently asked questions" />
+    <div className="mx-auto max-w-3xl px-4 pb-12 pt-10">
+      <div data-reveal className="divide-y divide-stone-200 rounded-3xl bg-white ring-1 ring-stone-200">
         {faqs.map((f) => (
-          <details key={f.q} className="group p-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
+          <details key={f.q} className="group p-5 transition-colors open:bg-orange-50/40 first:rounded-t-3xl last:rounded-b-3xl">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold transition-colors hover:text-brand">
               {f.q}
-              <span className="text-xl text-brand transition group-open:rotate-45">+</span>
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-orange-50 text-xl text-brand transition duration-300 group-open:rotate-45 group-open:bg-brand group-open:text-white">+</span>
             </summary>
             <p className="mt-3 leading-relaxed text-stone-600">{f.a}</p>
           </details>
@@ -46,5 +48,6 @@ export default async function FaqPage() {
         Still have a question? <Link href="/contact" className="font-semibold text-brand">Contact {business.name}</Link>
       </p>
     </div>
+    </>
   );
 }

@@ -1,8 +1,8 @@
 /** Illustration of a 3D printer at work, used until real workshop photos are added. */
-export function HeroArt() {
+export function HeroArt({ bare = false }: { bare?: boolean }) {
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-md">
-      <div className="absolute inset-6 rounded-[2.5rem] bg-gradient-to-br from-orange-200 to-orange-400 opacity-60 blur-2xl" />
+    <div className={bare ? "relative h-full w-full" : "relative mx-auto aspect-square w-full max-w-md"}>
+      {!bare && <div className="absolute inset-6 rounded-[2.5rem] bg-gradient-to-br from-orange-200 to-orange-400 opacity-60 blur-2xl" />}
       <svg viewBox="0 0 400 400" className="relative h-full w-full drop-shadow-xl" role="img" aria-label="A 3D printer printing an orange vase">
         <rect x="40" y="30" width="320" height="340" rx="28" fill="#1c1917" />
         <rect x="62" y="52" width="276" height="270" rx="16" fill="#292524" />
