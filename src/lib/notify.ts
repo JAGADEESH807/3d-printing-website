@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { after } from "next/server";
 import { readSettings } from "@/lib/db/catalog";
 import { getServerSupabase } from "@/lib/supabase/server";
@@ -53,6 +54,15 @@ export async function readNotificationConfig(): Promise<NotificationConfig> {
     chatIdsFromEnv: envChats.length > 0,
     events,
   };
+}
+
+/**
+ * One-time-style code the owner sends to the bot so "Find my chat" saves only their chat,
+ * never a stranger who found the bot. Derived from the token, so only someone who knows the token
+ * (or can see the admin page) knows it.
+ */
+export function telegramLinkCode(token: string) {
+  return createHash("sha256").update(`addicraft-telegram-link:${token}`).digest("hex").slice(0, 8).toUpperCase();
 }
 
 /** Calls a Telegram Bot API method. Returns the parsed reply, or { ok: false, description } on any failure. */

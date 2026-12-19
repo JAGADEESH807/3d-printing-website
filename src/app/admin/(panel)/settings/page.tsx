@@ -7,7 +7,7 @@ import { indianStates } from "@/lib/types";
 import { Card, Loading, NotConnected, PageTitle, inputClass, labelClass } from "@/components/admin/ui";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { saveCategories, saveMaterials, saveSettings } from "../../actions";
-import { NOTIFY_EVENTS, readNotificationConfig } from "@/lib/notify";
+import { NOTIFY_EVENTS, readNotificationConfig, telegramLinkCode } from "@/lib/notify";
 import { TelegramSettings } from "@/components/admin/TelegramSettings";
 
 export const metadata = { title: "Settings and pricing" };
@@ -238,6 +238,7 @@ async function Content() {
           view={{
             hasToken: Boolean(nc.token),
             tokenHint: nc.token ? `…${nc.token.slice(-4)}` : "",
+            linkCode: nc.token ? telegramLinkCode(nc.token) : "",
             tokenFromEnv: nc.tokenFromEnv,
             chatIds: nc.chatIds.join(", "),
             chatIdsFromEnv: nc.chatIdsFromEnv,

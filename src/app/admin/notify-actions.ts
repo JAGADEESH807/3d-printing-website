@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { requireAdmin } from "@/lib/admin-auth";
-import { NOTIFY_EVENTS, readNotificationConfig, sendTelegram, telegramApi } from "@/lib/notify";
+import { NOTIFY_EVENTS, readNotificationConfig, sendTelegram, telegramApi, telegramLinkCode } from "@/lib/notify";
 import { getServerSupabase } from "@/lib/supabase/server";
 import type { ActionState } from "./actions";
 
@@ -35,20 +35,21 @@ export async function saveNotifications(_prev: ActionState, f: FormData): Promis
   return { ok: true, message: "Notification settings saved." };
 }
 
-/** Looks at the bot's recent messages to find the chat ID of whoever sent /start, and saves it. */
+/** Looks at the bot's recent messages for the link code and saves only the chats that sent it. */
 export async function findTelegramChat(): Promise<ActionState> {
   await requireAdmin();
   const config = await readNotificationConfig();
   if (!config.token) return { ok: false, message: "Save the bot token first." };
-  const res = await telegramApi(config.token, "getUpdates", { limit: 50, allowed_updates: ["message", "my_chat_member"] });
+  const res = await telegramApi(config.token, "getUpdates", { limit: 50, allowed_updates: ["message"] });
   if (!res.ok) return { ok: false, message: `Telegram error: ${res.description ?? "unknown"}` };
   type Chat = { id: number; type: string; first_name?: string; title?: string; username?: string };
+  const code = telegramLinkCode(config.token);
   const chats = new Map<number, Chat>();
-  for (const u of (res.result as { message?: { chat: Chat }; my_chat_member?: { chat: Chat } }[]) ?? []) {
-    const chat = u.message?.chat ?? u.my_chat_member?.chat;
-    if (chat) chats.set(chat.id, chat);
+  for (const u of (res.result as { message?: { chat: Chat; text?: string } }[]) ?? []) {
+    // Only chats that sent the link code: anyone can find a bot and press Start.
+    if (u.message?.chat && (u.message.text ?? "").toUpperCase().includes(code)) chats.set(u.message.chat.id, u.message.chat);
   }
-  if (!chats.size) return { ok: false, message: "No messages found. Open your bot in Telegram, press Start (or send it any message), then try again." };
+  if (!chats.size) return { ok: false, message: `No message with your code yet. Send ${code} to your bot in Telegram, then try again.` };
   const ids = [...new Set([...config.chatIds, ...[...chats.keys()].map(String)])];
   if (!config.chatIdsFromEnv) {
     const { error } = await db().from("notification_settings").upsert({ id: 1, telegram_chat_ids: ids.join(", "), updated_at: new Date().toISOString() });

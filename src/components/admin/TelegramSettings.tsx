@@ -8,6 +8,7 @@ import { inputClass, labelClass } from "./ui";
 export interface TelegramView {
   hasToken: boolean;
   tokenHint: string;
+  linkCode: string;
   tokenFromEnv: boolean;
   chatIds: string;
   chatIdsFromEnv: boolean;
@@ -32,8 +33,12 @@ export function TelegramSettings({ view }: { view: TelegramView }) {
       <ol className="list-decimal space-y-1 pl-5 text-sm text-stone-600">
         <li>In Telegram, open <b>@BotFather</b>, send <code>/newbot</code>, pick a name (for example AddiCraft Orders) and a username ending in <code>bot</code>.</li>
         <li>Copy the token BotFather gives you and paste it below, then save.</li>
-        <li>Open your new bot in Telegram and press <b>Start</b>. Then click <b>Find my chat</b> here.</li>
-        <li>Click <b>Send test message</b>. To notify a group too, add the bot to the group, send a message there, and click Find my chat again.</li>
+        <li>
+          Open your new bot in Telegram, press <b>Start</b>, then send it this code:{" "}
+          {view.linkCode ? <code className="rounded bg-stone-900 px-2 py-0.5 font-bold tracking-widest text-white">{view.linkCode}</code> : <i>(appears after you save the token)</i>}
+          . Then click <b>Find my chat</b> here. Only chats that send this code are saved, so strangers who find your bot get nothing.
+        </li>
+        <li>Click <b>Send test message</b>. To notify a group too, add the bot to the group, send the code there, and click Find my chat again.</li>
       </ol>
 
       <ActionForm action={saveNotifications} submitLabel="Save notifications">

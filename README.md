@@ -61,7 +61,7 @@ In Supabase, under **Authentication**:
 
 ## Telegram notifications
 
-Admin > Settings > Telegram notifications. Create a bot with @BotFather, paste its token, press Start in your bot, click "Find my chat", then "Send test message".
+Admin > Settings > Telegram notifications. Create a bot with @BotFather, paste its token, press Start in your bot and send it the code shown in the admin, click "Find my chat", then "Send test message".
 You get messages for new orders, payments, quote requests and files, new customer accounts, reviews to approve and low stock (2 or fewer left); each can be turned off.
 The token is stored server-side only (table `notification_settings`), or set `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` in `.env.local`.
 
