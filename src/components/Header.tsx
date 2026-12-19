@@ -79,8 +79,11 @@ export function Header({ name, announcement, logoUrl, tagline }: { name: string;
             <BrandMark name={name} logoUrl={logoUrl} />
             {/* Tagline sits under the wordmark, past the cube icon (about 1.15x the logo height). */}
             {tagline && (
-              <span className="-mt-0.5 whitespace-nowrap pl-[2.3rem] text-[9px] font-semibold italic tracking-wide text-stone-500 min-[360px]:pl-[2.85rem] min-[360px]:text-[10px] min-[390px]:pl-[3.1rem] sm:pl-[3.42rem] sm:text-[11px] lg:pl-[3.7rem]">
-                {tagline}
+              <span className="-mt-0.5 whitespace-nowrap pl-[2.3rem] font-display text-[9px] font-bold tracking-[0.02em] text-stone-900 min-[360px]:pl-[2.85rem] min-[360px]:text-[10px] min-[390px]:pl-[3.1rem] sm:pl-[3.42rem] sm:text-[11px] lg:pl-[3.7rem]">
+                {/* Two-tone like the wordmark: first half dark, second half brand orange. */}
+                {splitTagline(tagline).map((part, i) => (
+                  <span key={i} className={i === 1 ? "text-brand" : undefined}>{part}</span>
+                ))}
               </span>
             )}
           </Link>
@@ -189,4 +192,10 @@ function ActiveNavLink({ className = "", activeClass, idleClass, ...props }: Nav
   const pathname = usePathname();
   const active = pathname === props.href || pathname.startsWith(`${props.href}/`);
   return <Link {...props} aria-current={active ? "page" : undefined} className={`${className} ${active ? activeClass : idleClass}`} />;
+}
+
+function splitTagline(tagline: string): [string, string] {
+  const words = tagline.trim().split(/\s+/);
+  const half = Math.ceil(words.length / 2);
+  return [words.slice(0, half).join(" "), words.length > 1 ? ` ${words.slice(half).join(" ")}` : ""];
 }
