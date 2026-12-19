@@ -330,3 +330,17 @@ update public.settings
 update public.settings
    set data = jsonb_set(data, '{business,tagline}', '"3D Printing with Passion"')
  where id = 1 and data->'business'->>'tagline' = 'Custom 3D printing in Bengaluru, delivered across India';
+
+-------------------------------------------------------------------------------
+-- Notifications (Telegram). Kept apart from public.settings so the bot token
+-- never reaches a page. Server-only: RLS on, no policies.
+-------------------------------------------------------------------------------
+create table if not exists public.notification_settings (
+  id integer primary key default 1 check (id = 1),
+  telegram_token text,
+  telegram_chat_ids text,
+  events jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+insert into public.notification_settings (id) values (1) on conflict (id) do nothing;
+alter table public.notification_settings enable row level security;

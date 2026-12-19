@@ -59,6 +59,12 @@ In Supabase, under **Authentication**:
 3. **Emails**: the built-in sender is limited to a few emails an hour. Add your own SMTP sender
    (for example Resend or Brevo) before launch so confirmation and password reset emails always arrive.
 
+## Telegram notifications
+
+Admin > Settings > Telegram notifications. Create a bot with @BotFather, paste its token, press Start in your bot, click "Find my chat", then "Send test message".
+You get messages for new orders, payments, quote requests and files, new customer accounts, reviews to approve and low stock (2 or fewer left); each can be turned off.
+The token is stored server-side only (table `notification_settings`), or set `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` in `.env.local`.
+
 ## Payments
 
 - **Razorpay (cards, UPI, net banking, wallets):** add `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` to `.env.local`.

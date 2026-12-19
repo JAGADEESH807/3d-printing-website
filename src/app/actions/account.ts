@@ -1,5 +1,6 @@
 "use server";
 
+import { esc, notify } from "@/lib/notify";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { addressRow, cleanAddress } from "@/lib/address";
@@ -30,8 +31,10 @@ export async function saveProfile(_prev: FormState, f: FormData): Promise<FormSt
   const phone = str(f, "phone", 20).replace(/\D/g, "").slice(-10);
   if (!name) return { ok: false, message: "Please enter your name." };
   if (!isIndianMobile(phone)) return { ok: false, message: "Please enter a 10-digit Indian mobile number." };
+  const { data: existing } = await db.from("profiles").select("id").eq("id", user.id).maybeSingle();
   const { error } = await db.from("profiles").upsert({ id: user.id, name, phone, updated_at: new Date().toISOString() });
   if (error) return { ok: false, message: error.message };
+  if (!existing) notify("account_new", () => `👤 <b>New customer account</b>\n${esc(name)} · +91 ${esc(phone)}${user.email ? `\n${esc(user.email)}` : ""}`);
   const next = str(f, "next", 500);
   if (next) return { ok: true, message: "Saved.", goTo: safeNext(next) };
   refresh();

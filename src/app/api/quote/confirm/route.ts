@@ -1,4 +1,5 @@
 import { getServerSupabase, MODELS_BUCKET } from "@/lib/supabase/server";
+import { esc, notify } from "@/lib/notify";
 
 /** Marks a quote's file as uploaded, after checking it really is in storage. */
 export async function POST(request: Request) {
@@ -16,7 +17,7 @@ export async function POST(request: Request) {
 
   const { data: quote } = await supabase
     .from("quote_requests")
-    .select("file_path")
+    .select("file_path, file_name, name, file_uploaded")
     .eq("reference", reference)
     .single();
   if (!quote?.file_path) return Response.json({ error: "Not found" }, { status: 404 });
@@ -25,5 +26,6 @@ export async function POST(request: Request) {
   if (!exists) return Response.json({ ok: false });
 
   await supabase.from("quote_requests").update({ file_uploaded: true }).eq("reference", reference);
+  if (!quote.file_uploaded) notify("quote_file", () => `📎 <b>Quote file received</b>\n${esc(reference)} · ${esc(quote.name)}\n${esc(quote.file_name)}`);
   return Response.json({ ok: true });
 }
