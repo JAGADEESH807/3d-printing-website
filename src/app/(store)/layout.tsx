@@ -9,7 +9,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
   const { business } = await getSettings();
   return (
     <>
-      <Header name={business.name} announcement={business.announcement} logoUrl={business.logoUrl} tagline={business.tagline} />
+      <Header name={business.name} announcement={business.announcement} logoUrl={business.logoUrl} />
       <main className="flex-1">{children}</main>
       <Footer business={business} />
       <MotionEffects />

@@ -28,7 +28,7 @@ const nav = [
   { href: "/track", label: "Track order" },
 ];
 
-export function Header({ name, announcement, logoUrl, tagline }: { name: string; announcement: string; logoUrl?: string; tagline?: string }) {
+export function Header({ name, announcement, logoUrl }: { name: string; announcement: string; logoUrl?: string }) {
   const [open, setOpen] = useState(false);
   const { count, ready } = useCart();
   const signedIn = useSignedIn();
@@ -77,7 +77,6 @@ export function Header({ name, announcement, logoUrl, tagline }: { name: string;
         <div className={`mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 transition-all duration-300 ${scrolled ? "h-16" : "h-16 sm:h-20"}`}>
           <Link href="/" className="flex min-w-0 shrink items-center gap-3 text-lg font-black tracking-tight sm:text-2xl">
             <BrandMark name={name} logoUrl={logoUrl} />
-            {tagline && <span className="hidden border-l border-stone-300 pl-3 text-xs font-semibold italic text-stone-500 xl:block">{tagline}</span>}
           </Link>
           <nav className="hidden items-center gap-1 rounded-full border border-stone-200/80 bg-white/70 p-1 text-sm font-medium shadow-sm lg:flex">
             {nav.map((item) => (
