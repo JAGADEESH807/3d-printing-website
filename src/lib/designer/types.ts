@@ -8,7 +8,7 @@
 
 export const DESIGN_SCHEMA_VERSION = 1;
 
-export type BaseShapeType = "roundedRect" | "circle" | "oval" | "heart" | "star" | "tree" | "tag" | "bone" | "hexagon" | "house" | "cloud" | "shield" | "puzzle" | "dogtag" | "ghost" | "cat" | "dog" | "dino" | "astronaut" | "ninja" | "fox" | "paw" | "controller" | "rings" | "rakhi" | "lotus" | "diya" | "gradcap" | "books" | "dome" | "crescent" | "flower" | "pumpkin" | "gear" | "guitar" | "car" | "bike" | "mug" | "suitcase" | "bird" | "outline";
+export type BaseShapeType = "roundedRect" | "circle" | "oval" | "heart" | "star" | "tree" | "tag" | "bone" | "hexagon" | "house" | "cloud" | "shield" | "puzzle" | "dogtag" | "ghost" | "cat" | "dog" | "dino" | "astronaut" | "ninja" | "fox" | "paw" | "controller" | "rings" | "rakhi" | "lotus" | "diya" | "gradcap" | "books" | "dome" | "crescent" | "flower" | "pumpkin" | "gear" | "guitar" | "car" | "bike" | "mug" | "suitcase" | "bird" | "panda" | "koala" | "bunny" | "husky" | "elephant" | "owl" | "peacock" | "unicorn" | "cake" | "cupcake" | "balloons" | "gift" | "crown" | "partyhat" | "trident" | "ganesha" | "jersey" | "robot" | "strawhat" | "outline";
 export type TextMode = "raised" | "recessed";
 
 export interface Region {

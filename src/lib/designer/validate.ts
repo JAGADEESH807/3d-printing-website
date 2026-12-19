@@ -3,7 +3,7 @@ import { fontById } from "./fonts";
 import { templateDefaults, textFieldDefaults } from "./templates";
 import { DESIGN_SCHEMA_VERSION, type DesignConfig, type DesignerColour, type Issue, type TemplateConfig } from "./types";
 
-export const SHAPES = ["roundedRect", "circle", "oval", "heart", "star", "tree", "tag", "bone", "hexagon", "house", "cloud", "shield", "puzzle", "dogtag", "ghost", "cat", "dog", "dino", "astronaut", "ninja", "fox", "paw", "controller", "rings", "rakhi", "lotus", "diya", "gradcap", "books", "dome", "crescent", "flower", "pumpkin", "gear", "guitar", "car", "bike", "mug", "suitcase", "bird", "outline"];
+export const SHAPES = ["roundedRect", "circle", "oval", "heart", "star", "tree", "tag", "bone", "hexagon", "house", "cloud", "shield", "puzzle", "dogtag", "ghost", "cat", "dog", "dino", "astronaut", "ninja", "fox", "paw", "controller", "rings", "rakhi", "lotus", "diya", "gradcap", "books", "dome", "crescent", "flower", "pumpkin", "gear", "guitar", "car", "bike", "mug", "suitcase", "bird", "panda", "koala", "bunny", "husky", "elephant", "owl", "peacock", "unicorn", "cake", "cupcake", "balloons", "gift", "crown", "partyhat", "trident", "ganesha", "jersey", "robot", "strawhat", "outline"];
 const isNum = (v: unknown, min = -Infinity, max = Infinity): v is number => typeof v === "number" && Number.isFinite(v) && v >= min && v <= max;
 const isStr = (v: unknown, max = 200): v is string => typeof v === "string" && v.length <= max;
 

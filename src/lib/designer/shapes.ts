@@ -50,6 +50,13 @@ function ell(g: Geo, rx: number, ry: number, x = 0, y = 0, rot = 0, segments = 6
   return g.s.t(cs.translate([x, y]));
 }
 
+/** A straight bar of width wd from (x1, y1) to (x2, y2). */
+function bar(g: Geo, x1: number, y1: number, x2: number, y2: number, wd: number): CrossSection {
+  const dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1;
+  const nx = (-dy / l) * (wd / 2), ny = (dx / l) * (wd / 2);
+  return poly(g, [[x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x2 - nx, y2 - ny], [x2 + nx, y2 + ny]]);
+}
+
 function union(g: Geo, parts: CrossSection[]): CrossSection {
   return g.s.t(g.wasm.CrossSection.union(parts));
 }
@@ -338,6 +345,121 @@ export function baseShape(g: Geo, shape: { type: BaseShapeType; width: number; h
       const branch = g.s.t(rect(g, 22, 2.6, -1, -10).offset(0.6, ROUND, 2, 16));
       return fit(g, soften(g, union(g, [head, beak, body, tail, branch]), 0.6, 1.2), w, h);
     }
+    case "panda": {
+      // Round head with two round ears.
+      return fit(g, soften(g, union(g, [circle(g, 9.5, 0, -0.5), circle(g, 3.8, -7.6, 7.2), circle(g, 3.8, 7.6, 7.2)]), 0.5, 1.4), w, h);
+    }
+    case "koala": {
+      // Wide head with big fluffy ears low on the sides.
+      return fit(g, soften(g, union(g, [ell(g, 8.5, 7.8, 0, -1.5), circle(g, 5, -9, 3.5), circle(g, 5, 9, 3.5)]), 0.5, 1.4), w, h);
+    }
+    case "bunny": {
+      // Round head with two tall ears.
+      const ears = [ell(g, 2.8, 7.5, -3.8, 9, 10), ell(g, 2.8, 7.5, 3.8, 9, -10)];
+      return fit(g, soften(g, union(g, [circle(g, 8, 0, -3), ...ears]), 0.6, 1.2), w, h);
+    }
+    case "husky": {
+      // Wolf-like face: pointed ears, cheek fluff and a pointed chin.
+      const ears = [poly(g, [[-9, 1], [-7.5, 12.5], [-1.5, 6.5]]), poly(g, [[9, 1], [7.5, 12.5], [1.5, 6.5]])];
+      const cheeks = [poly(g, [[-8, 1], [-12, -4], [-6, -5]]), poly(g, [[8, 1], [12, -4], [6, -5]])];
+      return fit(g, soften(g, union(g, [ell(g, 9, 8, 0, 0), ...ears, ...cheeks, poly(g, [[-4, -6], [4, -6], [0, -10]])]), 0.8, 1), w, h);
+    }
+    case "elephant": {
+      // Front-facing baby elephant: big ears and a trunk curling up.
+      const ears = [ell(g, 5.5, 6.5, -8.5, 1.5, 10), ell(g, 5.5, 6.5, 8.5, 1.5, -10)];
+      const trunk = [ell(g, 2.3, 4.5, 0.5, -6.5, 10), circle(g, 2.2, 2.4, -10.2)];
+      return fit(g, soften(g, union(g, [circle(g, 7.5, 0, 1), ...ears, ...trunk]), 0.6, 1.2), w, h);
+    }
+    case "owl": {
+      // Egg-shaped owl with ear tufts and little feet.
+      const tufts = [poly(g, [[-8.5, 3], [-9, 12], [-3, 8.5]]), poly(g, [[8.5, 3], [9, 12], [3, 8.5]])];
+      const feet = [ell(g, 2.4, 1.4, -3.2, -11.2), ell(g, 2.4, 1.4, 3.2, -11.2)];
+      return fit(g, soften(g, union(g, [ell(g, 9, 10.5, 0, -1), ...tufts, ...feet]), 0.8, 1), w, h);
+    }
+    case "peacock": {
+      // Fanned tail as a scalloped half circle, with a small body in front.
+      const fan: CrossSection[] = [difference(g, circle(g, 8.5, 0, -1), rect(g, 20, 10, 0, -6))];
+      for (let i = 0; i < 9; i++) {
+        const a = ((10 + i * 20) * Math.PI) / 180;
+        fan.push(circle(g, 3, 8.5 * Math.cos(a), -1 + 8.5 * Math.sin(a), 40));
+      }
+      const body = [ell(g, 3.2, 5.5, 0, -4), circle(g, 2.4, 0, 2.8), poly(g, [[-2.2, -9], [2.2, -9], [0, -12]])];
+      return fit(g, soften(g, union(g, [...fan, ...body]), 0.5, 0.9), w, h);
+    }
+    case "unicorn": {
+      // Front-facing unicorn head with horn, ears and a curly mane on one side.
+      const horn = poly(g, [[-2, 6.5], [2, 6.5], [0.4, 15]]);
+      const ears = [poly(g, [[-6.5, 4], [-6.5, 10], [-3, 6.5]]), poly(g, [[6.5, 4], [6.5, 10], [3, 6.5]])];
+      const mane = [circle(g, 3.2, -6.8, 5), circle(g, 3, -8.2, 0.5), circle(g, 2.8, -7.8, -4)];
+      return fit(g, soften(g, union(g, [ell(g, 6.8, 8.5, 0, -1), horn, ...ears, ...mane]), 0.5, 0.9), w, h);
+    }
+    case "cake": {
+      // Three-tier cake with three candles.
+      const tiers = [rect(g, 18, 6, 0, -7), rect(g, 14, 5, 0, -1.5), rect(g, 10, 4, 0, 3)].map((t) => g.s.t(t.offset(0.6, ROUND, 2, 16)));
+      const candles = [-3.5, 0, 3.5].flatMap((x) => [rect(g, 1.5, 3.6, x, 6.6), ell(g, 1, 1.5, x, 9.4, 0, 24)]);
+      return fit(g, soften(g, union(g, [...tiers, ...candles]), 0.3, 0.5), w, h);
+    }
+    case "cupcake": {
+      // Pleated wrapper, swirl of frosting and a cherry.
+      const wrap = poly(g, [[-6.5, -10], [6.5, -10], [8.5, -1], [-8.5, -1]]);
+      const frost = [circle(g, 4, -5.5, 1), circle(g, 4, 5.5, 1), circle(g, 6, 0, 2.5), circle(g, 3.6, 0, 7)];
+      return fit(g, soften(g, union(g, [wrap, ...frost, circle(g, 2.1, 0.6, 11)]), 0.5, 0.8), w, h);
+    }
+    case "balloons": {
+      // Two balloons whose strings meet in a knot.
+      const balloons = [ell(g, 5.5, 6.5, -4.5, 4, 12), ell(g, 5, 6, 5, 3, -12)];
+      const strings = [bar(g, -4.5, -2, 0, -10, 1.3), bar(g, 5, -2.5, 0, -10, 1.3)];
+      return fit(g, soften(g, union(g, [...balloons, ...strings, circle(g, 1.6, 0, -10.5)]), 0.3, 0.8), w, h);
+    }
+    case "gift": {
+      // Box with a lid and a bow on top.
+      const box = [rect(g, 16, 11, 0, -4.5), rect(g, 18.5, 4, 0, 2.5)];
+      const bow = [ell(g, 3.6, 2.4, -3.3, 6.5, 28), ell(g, 3.6, 2.4, 3.3, 6.5, -28), circle(g, 1.6, 0, 5.4)];
+      return fit(g, soften(g, union(g, [...box, ...bow]), 0.5, 0.6), w, h);
+    }
+    case "crown": {
+      const pts: Pt[] = [[-10, -6], [10, -6], [10.5, 6], [5, 1], [0, 8], [-5, 1], [-10.5, 6]];
+      const balls = [circle(g, 1.6, -10.5, 6.5), circle(g, 1.6, 0, 8.5), circle(g, 1.6, 10.5, 6.5)];
+      return fit(g, soften(g, union(g, [poly(g, pts), ...balls]), 0.5, 0.6), w, h);
+    }
+    case "partyhat": {
+      // Cone hat with a pom-pom and a rolled brim.
+      const cone = poly(g, [[-8, -8], [8, -8], [0, 9]]);
+      const brim = g.s.t(rect(g, 17, 2.6, 0, -8.5).offset(0.8, ROUND, 2, 16));
+      return fit(g, soften(g, union(g, [cone, brim, circle(g, 2.6, 0, 10)]), 0.6, 0.6), w, h);
+    }
+    case "trident": {
+      // Trishul: long shaft, three prongs and a small drum knot.
+      const shaft = rect(g, 2.4, 18, 0, -5);
+      const mid = poly(g, [[-1.8, 4], [1.8, 4], [0, 14]]);
+      const side = (s: number): CrossSection => poly(g, [[s * 1, 2.5], [s * 1, 5], [s * 4.8, 6], [s * 6.5, 12], [s * 8.2, 5.5], [s * 5.5, 2.5]]);
+      const drum = poly(g, [[-3.5, -1], [3.5, -1], [0.8, -3], [3.5, -5], [-3.5, -5], [-0.8, -3]]);
+      return fit(g, soften(g, union(g, [shaft, mid, side(-1), side(1), drum, circle(g, 2, 0, -14)]), 0.4, 0.6), w, h);
+    }
+    case "ganesha": {
+      // Respectful simplified motif: elephant head with a crown and a curving trunk.
+      const ears = [ell(g, 5.5, 6.5, -8.5, 0, 10), ell(g, 5.5, 6.5, 8.5, 0, -10)];
+      const crown = poly(g, [[-5, 4], [5, 4], [4.5, 9], [2.2, 7.5], [0, 12], [-2.2, 7.5], [-4.5, 9]]);
+      const trunk = [ell(g, 2.4, 4.5, -0.8, -7, -15), circle(g, 2.3, -3.2, -10.6)];
+      return fit(g, soften(g, union(g, [circle(g, 7, 0, 0), ...ears, crown, ...trunk]), 0.5, 1), w, h);
+    }
+    case "jersey": {
+      // Short-sleeved sports shirt.
+      const pts: Pt[] = [[-6.5, -11], [6.5, -11], [6.5, 2], [9, 0.5], [11.5, 5], [6.5, 9.5], [2.8, 9.5], [0, 7.5], [-2.8, 9.5], [-6.5, 9.5], [-11.5, 5], [-9, 0.5], [-6.5, 2]];
+      return fit(g, soften(g, poly(g, pts), 0.9, 0.6), w, h);
+    }
+    case "robot": {
+      // Square robot head with an antenna and side bolts.
+      const head = g.s.t(rect(g, 16, 13, 0, -1).offset(2, ROUND, 2, 32));
+      const parts = [rect(g, 1.6, 4, 0, 7.5), circle(g, 1.8, 0, 10), rect(g, 3, 5, -9.6, -1), rect(g, 3, 5, 9.6, -1)];
+      return fit(g, soften(g, union(g, [head, ...parts]), 0.4, 0.6), w, h);
+    }
+    case "strawhat": {
+      // Cheerful kid's face under a wide sun hat.
+      const brim = ell(g, 11, 2.6, 0, 3.5);
+      const dome = difference(g, circle(g, 5.8, 0, 3.5), rect(g, 14, 7, 0, 0));
+      return fit(g, soften(g, union(g, [circle(g, 7.5, 0, -3), brim, dome]), 0.5, 0.8), w, h);
+    }
     case "outline":
       // Built around the text by the engine; this is only a fallback.
       return g.s.t(rect(g, w - 8, h - 8).offset(4, ROUND, 2, 48));
@@ -352,6 +474,9 @@ export interface DecorationDef {
   /** Builds the outline at unit size 10 mm, centred on the origin. */
   build: (g: Geo) => CrossSection;
 }
+
+/** Om glyph outline from Noto Sans Devanagari Bold (SIL Open Font License), flattened to points. */
+const OM_CONTOURS: Pt[][] = [[[7.34,6.74],[8.52,8],[8.66,7.73],[8.8,7.49],[8.94,7.27],[9.08,7.07],[9.23,6.91],[9.4,6.79],[9.6,6.72],[9.82,6.7],[9.82,6.7],[9.99,6.72],[10.16,6.76],[10.31,6.84],[10.45,6.95],[10.59,7.09],[10.73,7.28],[10.88,7.5],[11.04,7.76],[11.04,7.76],[11.5,8.56],[11.88,9.15],[12.3,9.65],[12.74,10.06],[13.21,10.38],[13.73,10.63],[14.31,10.8],[14.96,10.91],[15.68,10.94],[15.68,10.94],[16.29,10.91],[16.84,10.81],[17.35,10.65],[17.8,10.43],[18.2,10.15],[18.56,9.82],[18.85,9.44],[19.1,9.01],[19.29,8.53],[19.43,8.01],[19.51,7.45],[19.54,6.84],[19.54,6.84],[19.51,6.23],[19.43,5.66],[19.29,5.14],[19.1,4.65],[18.85,4.21],[18.55,3.82],[18.19,3.49],[17.77,3.2],[17.29,2.97],[16.76,2.81],[16.16,2.71],[15.5,2.68],[15.5,2.68],[15.01,2.7],[14.56,2.75],[14.12,2.84],[13.72,2.96],[13.34,3.12],[12.97,3.31],[12.62,3.53],[12.28,3.78],[12.28,3.78],[13.66,5.58],[13.86,5.43],[14.06,5.3],[14.25,5.18],[14.44,5.09],[14.63,5.02],[14.83,4.96],[15.03,4.93],[15.24,4.92],[15.24,4.92],[15.55,4.95],[15.83,5.04],[16.08,5.18],[16.31,5.39],[16.5,5.66],[16.63,5.99],[16.71,6.39],[16.74,6.86],[16.74,6.86],[16.72,7.28],[16.67,7.64],[16.58,7.96],[16.45,8.22],[16.28,8.43],[16.07,8.58],[15.81,8.67],[15.5,8.7],[15.5,8.7],[15.25,8.68],[15.02,8.63],[14.8,8.53],[14.61,8.4],[14.42,8.22],[14.23,8],[14.03,7.71],[13.82,7.38],[13.82,7.38],[13.42,6.68],[13.1,6.18],[12.78,5.76],[12.44,5.4],[12.09,5.11],[11.71,4.89],[11.3,4.73],[10.84,4.63],[10.34,4.6],[10.34,4.6],[10.06,4.62],[9.78,4.67],[9.49,4.75],[9.21,4.86],[8.93,5],[8.66,5.18],[8.4,5.37],[8.15,5.6],[7.92,5.85],[7.7,6.13],[7.51,6.42],[7.34,6.74],[7.34,6.74]],[[6.66,12.64],[6.66,12.64],[7.27,12.61],[7.82,12.54],[8.31,12.41],[8.74,12.23],[9.11,12.01],[9.43,11.75],[9.7,11.45],[9.91,11.11],[10.07,10.74],[10.19,10.35],[10.26,9.94],[10.28,9.5],[10.28,9.5],[10.2,8.76],[9.97,8.09],[9.57,7.5],[9.02,6.99],[8.32,6.56],[7.47,6.24],[6.47,6.01],[5.32,5.88],[5.32,5.88],[4.94,7.94],[5.43,8],[5.86,8.08],[6.24,8.16],[6.55,8.25],[6.81,8.35],[7.04,8.46],[7.21,8.58],[7.35,8.71],[7.45,8.85],[7.52,9.01],[7.57,9.18],[7.58,9.36],[7.58,9.36],[7.56,9.59],[7.5,9.8],[7.39,9.97],[7.25,10.11],[7.07,10.22],[6.85,10.3],[6.6,10.34],[6.32,10.36],[6.32,10.36],[6.02,10.35],[5.72,10.32],[5.42,10.26],[5.12,10.19],[4.82,10.09],[4.52,9.98],[4.22,9.84],[3.92,9.68],[3.92,9.68],[3.16,11.8],[3.54,11.99],[3.94,12.16],[4.35,12.3],[4.79,12.42],[5.24,12.52],[5.7,12.59],[6.18,12.63],[6.66,12.64]],[[10.58,4.34],[10.58,4.34],[10.55,3.86],[10.46,3.41],[10.32,2.99],[10.11,2.6],[9.85,2.24],[9.54,1.92],[9.18,1.65],[8.77,1.41],[8.32,1.22],[7.82,1.09],[7.29,1.01],[6.72,0.98],[6.72,0.98],[6.07,1.01],[5.46,1.11],[4.88,1.28],[4.32,1.51],[3.79,1.82],[3.28,2.22],[2.79,2.71],[2.32,3.29],[1.86,3.97],[1.42,4.77],[0.97,5.69],[0.54,6.72],[0.54,6.72],[2.7,7.78],[3.14,6.71],[3.58,5.78],[4.01,5.01],[4.44,4.38],[4.89,3.9],[5.36,3.56],[5.87,3.35],[6.4,3.28],[6.4,3.28],[6.74,3.3],[7.04,3.37],[7.31,3.48],[7.53,3.64],[7.71,3.84],[7.84,4.08],[7.91,4.36],[7.94,4.68],[7.94,4.68],[7.91,5.01],[7.82,5.33],[7.68,5.63],[7.47,5.91],[7.21,6.18],[6.91,6.44],[6.57,6.7],[6.18,6.94],[6.18,6.94],[7.46,7.48],[8.32,7.38],[8.47,7.27],[8.62,7.14],[8.77,7.01],[8.92,6.86],[9.06,6.71],[9.2,6.56],[9.31,6.4],[9.42,6.24],[9.42,6.24],[10.06,5.88],[10.18,5.71],[10.29,5.53],[10.38,5.34],[10.45,5.15],[10.51,4.95],[10.55,4.75],[10.57,4.55],[10.58,4.34]],[[11.88,15.62],[11.88,15.62],[11.9,15.85],[11.97,16.06],[12.07,16.25],[12.22,16.42],[12.4,16.56],[12.61,16.66],[12.84,16.72],[13.1,16.74],[13.1,16.74],[13.36,16.72],[13.59,16.66],[13.8,16.56],[13.98,16.42],[14.13,16.25],[14.24,16.06],[14.3,15.85],[14.32,15.62],[14.32,15.62],[14.3,15.38],[14.24,15.17],[14.13,14.97],[13.98,14.8],[13.8,14.66],[13.59,14.56],[13.36,14.5],[13.1,14.48],[13.1,14.48],[12.84,14.5],[12.61,14.56],[12.4,14.66],[12.22,14.8],[12.07,14.97],[11.97,15.17],[11.9,15.38],[11.88,15.62]],[[15.38,16.16],[17.34,15.7],[17.17,14.76],[16.9,13.97],[16.51,13.32],[16.01,12.82],[15.41,12.44],[14.73,12.18],[13.96,12.01],[13.1,11.96],[13.1,11.96],[12.25,12.01],[11.49,12.18],[10.8,12.44],[10.2,12.82],[9.7,13.32],[9.31,13.97],[9.03,14.76],[8.86,15.7],[8.86,15.7],[10.82,16.16],[10.89,15.55],[11.03,15.03],[11.23,14.6],[11.49,14.26],[11.81,14],[12.19,13.81],[12.62,13.7],[13.1,13.66],[13.1,13.66],[13.58,13.7],[14.01,13.81],[14.39,14],[14.71,14.26],[14.97,14.6],[15.17,15.04],[15.31,15.55],[15.38,16.16],[15.38,16.16]]];
 
 const deco = (id: string, name: string, build: (g: Geo) => CrossSection): DecorationDef => ({ id, name, build });
 
@@ -565,6 +690,33 @@ export const DECORATIONS: DecorationDef[] = [
     const face = [circle(g, 0.55, -1.1, 0.6, 16), circle(g, 0.55, 1.1, 0.6, 16), poly(g, [[-0.8, -0.6], [0.8, -0.6], [0, -1.5]])];
     return fit(g, union(g, [ring, ...face]), 10, 10);
   }),
+  deco("panda-face", "Panda face", (g) => {
+    const patches = [ell(g, 1.9, 2.6, -2.9, 0.8, -30, 32), ell(g, 1.9, 2.6, 2.9, 0.8, 30, 32)];
+    return fit(g, union(g, [...patches, ell(g, 1.3, 0.9, 0, -2.4, 0, 24)]), 10, 6.4);
+  }),
+  deco("owl-eyes", "Owl eyes", (g) => {
+    const eyes = [-2.6, 2.6].map((x) => difference(g, circle(g, 2.4, x, 0.8, 40), circle(g, 1.2, x, 0.8, 24)));
+    return fit(g, union(g, [...eyes, poly(g, [[-0.8, -1.4], [0.8, -1.4], [0, -3.2]])]), 10, 7.2);
+  }),
+  deco("robot-face", "Robot face", (g) => {
+    const eyes = [rect(g, 2.4, 2.4, -2.6, 1.4), rect(g, 2.4, 2.4, 2.6, 1.4)];
+    const mouth = difference(g, rect(g, 7, 2.4, 0, -2.4), union(g, [rect(g, 0.8, 1.2, -1.4, -2.4), rect(g, 0.8, 1.2, 1.4, -2.4)]));
+    return fit(g, union(g, [...eyes, mouth]), 10, 6.8);
+  }),
+  deco("hero-eyes", "Hero eyes", (g) => {
+    const eye = (s: number) => poly(g, [[s * 0.8, 0.2], [s * 4.8, 2.2], [s * 4.2, -1.2], [s * 2, -1.8]]);
+    return fit(g, union(g, [eye(-1), eye(1)]), 10, 4.2);
+  }),
+  deco("stumps", "Cricket stumps", (g) => {
+    const sticks = [-2.2, 0, 2.2].map((x) => poly(g, [[x - 0.55, 2.6], [x + 0.55, 2.6], [x + 0.55, -4], [x, -5], [x - 0.55, -4]]));
+    const bails = [g.s.t(rect(g, 2, 0.7, -1.1, 3.3).offset(0.15, ROUND, 2, 8)), g.s.t(rect(g, 2, 0.7, 1.1, 3.3).offset(0.15, ROUND, 2, 8))];
+    return fit(g, union(g, [...sticks, ...bails, circle(g, 1.3, 4.8, -4, 24)]), 8.4, 9);
+  }),
+  deco("wheel", "Wheel", (g) => fit(g, union(g, [difference(g, circle(g, 5, 0, 0, 64), circle(g, 3.6, 0, 0, 64)), circle(g, 1.7, 0, 0, 32), ...[0, 72, 144, 216, 288].map((a) => g.s.t(rect(g, 0.9, 3, 0, 2.3).rotate(a)))]), 10, 10)),
+  deco("headlight", "Headlight", (g) => fit(g, ell(g, 5, 3.4, 0, 0, 0, 40), 10, 6.8)),
+  deco("trident", "Trishul", (g) => baseShape(g, { type: "trident", width: 6.6, height: 10 })),
+  deco("om", "Om", (g) => fit(g, union(g, OM_CONTOURS.map((c) => poly(g, c))), 10, 10)),
+  deco("star-badge", "Star badge", (g) => fit(g, difference(g, circle(g, 5, 0, 0, 64), soften(g, poly(g, starPoints(5, 3.8, 1.75)), 0.2)), 10, 10)),
 ];
 
 export const decorationById = new Map(DECORATIONS.map((d) => [d.id, d]));
