@@ -32,10 +32,7 @@ export default async function Home() {
       <section className="relative overflow-hidden bg-gradient-to-b from-orange-50 via-orange-50/40 to-stone-50">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:py-20">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-semibold text-brand shadow-sm ring-1 ring-orange-100">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-green-500" /> Printing now in {business.city}
-            </p>
-            <h1 className="mt-5 text-4xl font-black leading-[1.05] tracking-tight sm:text-6xl">
+            <h1 className="text-4xl font-black leading-[1.05] tracking-tight sm:text-6xl">
               Upload your design.
               <span className="block bg-gradient-to-r from-orange-500 to-orange-700 bg-clip-text text-transparent">Get a price in 30 seconds.</span>
             </h1>
