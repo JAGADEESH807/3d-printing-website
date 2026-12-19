@@ -1,13 +1,14 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/config/site";
-import { products } from "@/data/products";
-import { policies } from "@/data/policies";
+import { getProducts, getSettings } from "@/lib/db/catalog";
+import { policySlugs } from "@/data/policies";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["", "/quote", "/shop", "/services", "/materials", "/contact"];
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [{ business }, products] = await Promise.all([getSettings(), getProducts()]);
+  const base = business.url;
+  const pages = ["", "/quote", "/shop", "/services", "/materials", "/faq", "/about", "/contact", "/track"];
   return [
-    ...pages.map((p) => ({ url: `${site.url}${p}` })),
-    ...products.map((p) => ({ url: `${site.url}/shop/${p.slug}` })),
-    ...policies.map((p) => ({ url: `${site.url}/policies/${p.slug}` })),
+    ...pages.map((p) => ({ url: `${base}${p}` })),
+    ...products.map((p) => ({ url: `${base}/shop/${p.slug}` })),
+    ...policySlugs.map((s) => ({ url: `${base}/policies/${s}` })),
   ];
 }

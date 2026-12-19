@@ -1,4 +1,4 @@
-import { site } from "@/config/site";
+import type { BusinessSettings } from "@/lib/types";
 
 /**
  * Starter policy text. These are drafts to adapt to your business and
@@ -10,14 +10,15 @@ export interface Policy {
   sections: { heading: string; body: string[] }[];
 }
 
-export const policies: Policy[] = [
+export function getPolicies(site: BusinessSettings): Policy[] {
+  return [
   {
     slug: "terms",
     title: "Terms of service",
     sections: [
       {
         heading: "About us",
-        body: [`${site.name} is a 3D printing business based in ${site.city}, ${site.state}, India. Contact: ${site.email}, ${site.phone}.`],
+        body: [`${site.name}${site.legalName && site.legalName !== site.name ? `, a brand of ${site.legalName},` : ""} is a 3D printing business based in ${site.city}, ${site.state}, India. Contact: ${site.email}, ${site.phone}.`],
       },
       {
         heading: "Quotes and orders",
@@ -58,7 +59,7 @@ export const policies: Policy[] = [
       {
         heading: "Why we use it",
         body: [
-          "To give quotes, print and deliver orders, send order updates on WhatsApp, SMS or email, issue GST invoices, and meet legal requirements. We only send offers if you agree to receive them.",
+          "To give quotes, print and deliver orders, send order updates on WhatsApp, SMS or email, issue invoices, and meet legal requirements. We only send offers if you agree to receive them.",
         ],
       },
       {
@@ -74,7 +75,7 @@ export const policies: Policy[] = [
       {
         heading: "Your rights",
         body: [
-          `Under the Digital Personal Data Protection Act, 2023 you can ask to see, correct or delete your data, or withdraw consent. Write to ${site.grievanceOfficer.email} and we will respond within the time required by law.`,
+          `Under the Digital Personal Data Protection Act, 2023 you can ask to see, correct or delete your data, or withdraw consent. Write to ${site.grievanceEmail} and we will respond within the time required by law.`,
         ],
       },
     ],
@@ -128,8 +129,8 @@ export const policies: Policy[] = [
       {
         heading: "Contact",
         body: [
-          `Name: ${site.grievanceOfficer.name}`,
-          `Email: ${site.grievanceOfficer.email}`,
+          `Name: ${site.grievanceName}`,
+          `Email: ${site.grievanceEmail}`,
           `Address: ${site.address}`,
           "We acknowledge complaints within 48 hours and aim to resolve them within one month.",
         ],
@@ -137,7 +138,6 @@ export const policies: Policy[] = [
     ],
   },
 ];
-
-export function getPolicy(slug: string) {
-  return policies.find((p) => p.slug === slug);
 }
+
+export const policySlugs = ["terms", "privacy", "shipping", "refunds", "grievance"];

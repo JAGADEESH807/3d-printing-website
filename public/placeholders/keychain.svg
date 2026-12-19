@@ -1,0 +1,7 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 800'><defs><linearGradient id='bg' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#fce7f3'/><stop offset='1' stop-color='#fbcfe8'/></linearGradient><linearGradient id='sh' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#000' stop-opacity='.18'/><stop offset='1' stop-color='#000' stop-opacity='0'/></linearGradient><pattern id='layers' width='8' height='8' patternUnits='userSpaceOnUse'><path d='M0 7.5h8' stroke='#000' stroke-opacity='.06'/></pattern></defs><rect width='800' height='800' fill='url(#bg)'/><ellipse cx='400' cy='660' rx='250' ry='34' fill='#000' opacity='.12'/>
+<circle cx='300' cy='200' r='46' fill='none' stroke='#94a3b8' stroke-width='14'/>
+<circle cx='500' cy='220' r='46' fill='none' stroke='#94a3b8' stroke-width='14'/>
+<g transform='rotate(-12 300 400)'><rect x='170' y='250' width='250' height='120' rx='60' fill='#ef4444'/><text x='295' y='330' text-anchor='middle' font-family='Arial Black,Arial' font-size='64' fill='#fff'>Arun</text><circle cx='210' cy='310' r='14' fill='#fce7f3'/></g>
+<g transform='rotate(10 500 450)'><rect x='380' y='300' width='250' height='120' rx='60' fill='#2563eb'/><text x='515' y='380' text-anchor='middle' font-family='Arial Black,Arial' font-size='64' fill='#fff'>Meera</text><circle cx='420' cy='360' r='14' fill='#fce7f3'/></g>
+<rect x='150' y='240' width='500' height='200' fill='url(#layers)'/>
+</svg>

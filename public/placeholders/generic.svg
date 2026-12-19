@@ -1,0 +1,6 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 800'><defs><linearGradient id='bg' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#fff7ed'/><stop offset='1' stop-color='#fed7aa'/></linearGradient><linearGradient id='sh' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#000' stop-opacity='.18'/><stop offset='1' stop-color='#000' stop-opacity='0'/></linearGradient><pattern id='layers' width='8' height='8' patternUnits='userSpaceOnUse'><path d='M0 7.5h8' stroke='#000' stroke-opacity='.06'/></pattern></defs><rect width='800' height='800' fill='url(#bg)'/><ellipse cx='400' cy='660' rx='250' ry='34' fill='#000' opacity='.12'/>
+<path d='M400 200 l180 100 v200 l-180 100 l-180 -100 v-200z' fill='#fb923c'/>
+<path d='M400 200 l180 100 l-180 100 l-180 -100z' fill='#fdba74'/>
+<path d='M400 400 l180 -100 v200 l-180 100z' fill='#ea580c'/>
+<rect x='220' y='200' width='360' height='400' fill='url(#layers)'/>
+</svg>
