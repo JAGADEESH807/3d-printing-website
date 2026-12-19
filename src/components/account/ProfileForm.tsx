@@ -1,10 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { saveProfile, type FormState } from "@/app/actions/account";
 
 export function ProfileForm({ name, phone, email, next, submitLabel = "Save" }: { name: string; phone: string; email: string; next?: string; submitLabel?: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveProfile, { ok: false, message: "" });
+  // A full page load: a client navigation can resume an earlier, hidden copy of the
+  // checkout page whose sign-in redirect is still pending.
+  useEffect(() => {
+    if (state.goTo) window.location.assign(state.goTo);
+  }, [state]);
   const input = "mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 focus:border-brand focus:outline-none focus:ring-2 focus:ring-orange-200";
   return (
     <form action={action} className="space-y-4">

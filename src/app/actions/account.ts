@@ -10,6 +10,8 @@ import { isIndianMobile, safeNext } from "@/lib/utils";
 export interface FormState {
   ok: boolean;
   message: string;
+  /** Where the browser should go next (a full page load, see ProfileForm). */
+  goTo?: string;
 }
 
 async function requireUser() {
@@ -31,7 +33,7 @@ export async function saveProfile(_prev: FormState, f: FormData): Promise<FormSt
   const { error } = await db.from("profiles").upsert({ id: user.id, name, phone, updated_at: new Date().toISOString() });
   if (error) return { ok: false, message: error.message };
   const next = str(f, "next", 500);
-  if (next) redirect(safeNext(next));
+  if (next) return { ok: true, message: "Saved.", goTo: safeNext(next) };
   refresh();
   return { ok: true, message: "Saved." };
 }

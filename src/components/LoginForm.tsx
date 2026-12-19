@@ -44,8 +44,8 @@ export function LoginForm() {
       if (mode === "signin") {
         const { error } = await supabase!.auth.signInWithPassword({ email, password });
         if (error) throw new Error(error.message === "Invalid login credentials" ? "Wrong email or password." : error.message);
-        router.replace(next);
-        router.refresh();
+        // Full page load so the server sees the new sign-in cookies on the next page.
+        window.location.assign(next);
         return;
       }
       if (mode === "signup") {
