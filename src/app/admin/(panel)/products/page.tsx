@@ -32,6 +32,7 @@ async function Content() {
   if (!products.length) return <Empty>No products yet. Click “Add product” to list your first item.</Empty>;
   return (
     <Card>
+      <p className="mb-2 text-xs text-stone-400 sm:hidden">Swipe the table sideways to see all columns →</p>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="text-xs uppercase text-stone-500">

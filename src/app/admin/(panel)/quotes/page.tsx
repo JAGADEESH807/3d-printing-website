@@ -51,7 +51,8 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
         <Empty>No quote requests here. They appear when a customer uploads a model on the Custom print page.</Empty>
       ) : (
         <Card>
-          <div className="overflow-x-auto">
+          <p className="mb-2 text-xs text-stone-400 sm:hidden">Swipe the table sideways to see all columns →</p>
+      <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="text-xs uppercase text-stone-500">
                 <tr><th className="py-2 pr-3">Reference</th><th className="py-2 pr-3">Date</th><th className="py-2 pr-3">Customer</th><th className="py-2 pr-3">Print</th><th className="py-2 pr-3">Estimate</th><th className="py-2 pr-3">Quoted</th><th className="py-2 pr-3">Status</th></tr>

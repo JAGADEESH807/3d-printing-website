@@ -161,7 +161,7 @@ export function CheckoutForm({
   const input = "w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 focus:border-brand focus:outline-none focus:ring-2 focus:ring-orange-200";
 
   return (
-    <form onSubmit={onSubmit} className="mt-8 grid gap-8 lg:grid-cols-[1.5fr_1fr]">
+    <form onSubmit={onSubmit} className="mt-8 grid gap-8 pb-24 lg:grid-cols-[1.5fr_1fr] lg:pb-0">
       <div className="space-y-6">
         <section className="rounded-3xl bg-white p-6 ring-1 ring-stone-200">
           <h2 className="flex items-center gap-2 text-lg font-bold"><Step n={1} /> Contact</h2>
@@ -300,6 +300,22 @@ export function CheckoutForm({
           <Link href="/policies/refunds" className="underline">refund policy</Link>.
         </p>
       </aside>
+      {/* Phones and tablets: keep the total and the order button in reach. */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] backdrop-blur lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center gap-3">
+          <div className="min-w-0">
+            <p className="text-xs text-stone-500">Total</p>
+            <p className="text-lg font-black leading-tight">{formatINR(totals.total)}</p>
+          </div>
+          <button
+            type="submit"
+            disabled={placing || codOverLimit || !methods.length}
+            className="flex-1 rounded-full bg-brand py-3 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {placing ? "Placing order…" : method === "online" ? `Pay ${formatINR(totals.total)}` : "Place order"}
+          </button>
+        </div>
+      </div>
     </form>
   );
 }

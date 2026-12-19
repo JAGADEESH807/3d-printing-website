@@ -14,11 +14,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-orange-500 to-orange-700 text-xs">3D</span>
             Admin
           </Link>
-          <Link href="/" className="text-xs text-stone-400 hover:text-white" target="_blank">View store ↗</Link>
+          <Link href="/" className="py-2 text-xs text-stone-400 hover:text-white" target="_blank">View store ↗</Link>
         </div>
         <AdminNav />
         <form action={logout} className="px-5 py-4">
-          <button className="text-sm text-stone-400 hover:text-white">Sign out</button>
+          <button className="py-2 text-sm text-stone-400 hover:text-white">Sign out</button>
         </form>
       </aside>
       <div className="min-w-0 px-4 py-6 sm:px-8">{children}</div>

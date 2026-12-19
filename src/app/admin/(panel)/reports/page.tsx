@@ -40,7 +40,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
   return (
     <div className="space-y-6">
       <p className="text-sm text-stone-500">{range.label}. Sales count paid orders and cash-on-delivery orders that weren&apos;t cancelled.</p>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Stat label="Gross sales (incl. GST)" value={formatINR(r.now.revenue)} change={r.change.revenue} />
         <Stat label="Net sales (excl. GST)" value={formatINR(Math.round(r.now.revenue - r.now.gst))} />
         <Stat label="GST collected" value={formatINR(Math.round(r.now.gst))} />

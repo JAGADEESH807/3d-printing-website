@@ -1,3 +1,6 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import { waLink } from "@/lib/utils";
 
 export function WhatsAppIcon({ size = 28 }: { size?: number }) {
@@ -8,14 +11,17 @@ export function WhatsAppIcon({ size = 28 }: { size?: number }) {
   );
 }
 
+/** Floating chat button. Hidden where it would cover the order total. */
 export function WhatsAppButton({ number, name }: { number: string; name: string }) {
+  const pathname = usePathname();
+  if (pathname.startsWith("/checkout") || pathname.startsWith("/pay") || pathname.startsWith("/cart")) return null;
   return (
     <a
       href={waLink(number, `Hi ${name}, I have a question about 3D printing.`)}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"
-      className="fixed bottom-5 right-5 z-50 grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-lg transition hover:scale-105"
+      className="fixed bottom-4 right-4 z-50 grid h-12 w-12 sm:bottom-5 sm:right-5 sm:h-14 sm:w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-lg transition hover:scale-105"
     >
       <WhatsAppIcon />
     </a>

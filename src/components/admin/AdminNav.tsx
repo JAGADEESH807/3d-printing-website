@@ -23,7 +23,7 @@ function Links() {
       {links.map((l) => {
         const active = l.href === "/admin" ? pathname === "/admin" : pathname.startsWith(l.href);
         return (
-          <Link key={l.href} href={l.href} className={`block rounded-lg px-3 py-2 text-sm font-medium ${active ? "bg-white/10 text-white" : "hover:bg-white/5 hover:text-white"}`}>
+          <Link key={l.href} href={l.href} className={`block whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium ${active ? "bg-white/10 text-white" : "hover:bg-white/5 hover:text-white"}`}>
             {l.label}
           </Link>
         );

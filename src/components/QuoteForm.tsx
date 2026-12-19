@@ -312,7 +312,7 @@ export function QuoteForm({
             <input name="pincode" required inputMode="numeric" pattern="[1-9][0-9]{5}" placeholder="Delivery PIN code" className="w-full rounded-lg border border-stone-300 p-2" />
             <textarea name="notes" rows={3} placeholder="Anything we should know? (deadline, finish, use)" className="w-full rounded-lg border border-stone-300 p-2" />
             <label className="flex items-start gap-2 text-xs text-stone-600">
-              <input name="consent" type="checkbox" required className="mt-0.5" />
+              <input name="consent" type="checkbox" required className="mt-0.5 h-5 w-5 shrink-0 accent-orange-600" />
               <span>
                 I agree that {site.name} may use my details and file only to quote and fulfil this order, as described in
                 the <Link href="/policies/privacy" className="underline">privacy policy</Link>.

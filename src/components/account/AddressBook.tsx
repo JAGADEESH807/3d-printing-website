@@ -26,13 +26,13 @@ export function AddressBook({ addresses, defaults }: { addresses: Address[]; def
             </div>
             <div className="flex flex-wrap items-center gap-3 text-sm">
               {!a.isDefaultShipping && (
-                <form action={setDefaultAddress}><input type="hidden" name="id" value={a.id} /><input type="hidden" name="kind" value="shipping" /><button className="text-stone-600 hover:underline">Use for delivery</button></form>
+                <form action={setDefaultAddress}><input type="hidden" name="id" value={a.id} /><input type="hidden" name="kind" value="shipping" /><button className="py-2 text-stone-600 hover:underline">Use for delivery</button></form>
               )}
               {!a.isDefaultBilling && (
-                <form action={setDefaultAddress}><input type="hidden" name="id" value={a.id} /><input type="hidden" name="kind" value="billing" /><button className="text-stone-600 hover:underline">Use for billing</button></form>
+                <form action={setDefaultAddress}><input type="hidden" name="id" value={a.id} /><input type="hidden" name="kind" value="billing" /><button className="py-2 text-stone-600 hover:underline">Use for billing</button></form>
               )}
-              <button type="button" onClick={() => setEditing(a.id!)} className="font-semibold text-brand">Edit</button>
-              <form action={deleteAddress}><input type="hidden" name="id" value={a.id} /><button className="text-red-600 hover:underline">Delete</button></form>
+              <button type="button" onClick={() => setEditing(a.id!)} className="py-2 font-semibold text-brand">Edit</button>
+              <form action={deleteAddress}><input type="hidden" name="id" value={a.id} /><button className="py-2 text-red-600 hover:underline">Delete</button></form>
             </div>
           </div>
         ),

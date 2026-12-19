@@ -16,27 +16,27 @@ export function RangePicker({ basePath }: { basePath: string }) {
   const sp = useSearchParams();
   const current = sp.get("range") ?? "30d";
   return (
-    <div className="flex flex-wrap items-center gap-1 rounded-full bg-white p-1 shadow-sm ring-1 ring-stone-200">
+    <div className="flex w-full max-w-full flex-wrap items-center gap-1 rounded-2xl bg-white p-1 sm:w-auto sm:rounded-full shadow-sm ring-1 ring-stone-200">
       {presets.map((p) => (
         <button
           key={p.id}
           type="button"
           onClick={() => router.push(`${basePath}?range=${p.id}`)}
-          className={`rounded-full px-3 py-1 text-xs font-semibold ${current === p.id ? "bg-stone-900 text-white" : "text-stone-600 hover:bg-stone-100"}`}
+          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${current === p.id ? "bg-stone-900 text-white" : "text-stone-600 hover:bg-stone-100"}`}
         >
           {p.label}
         </button>
       ))}
       <form
-        className="flex items-center gap-1 pl-1"
+        className="flex w-full min-w-0 flex-wrap items-center gap-1 sm:w-auto sm:flex-nowrap sm:pl-1"
         onSubmit={(e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
           router.push(`${basePath}?range=custom&from=${f.get("from")}&to=${f.get("to")}`);
         }}
       >
-        <input type="date" name="from" required defaultValue={sp.get("from") ?? ""} className="rounded-full border border-stone-200 px-2 py-0.5 text-xs" aria-label="From date" />
-        <input type="date" name="to" required defaultValue={sp.get("to") ?? ""} className="rounded-full border border-stone-200 px-2 py-0.5 text-xs" aria-label="To date" />
+        <input type="date" name="from" required defaultValue={sp.get("from") ?? ""} className="min-w-0 flex-1 basis-36 rounded-full border border-stone-200 px-2 py-1 text-xs" aria-label="From date" />
+        <input type="date" name="to" required defaultValue={sp.get("to") ?? ""} className="min-w-0 flex-1 basis-36 rounded-full border border-stone-200 px-2 py-1 text-xs" aria-label="To date" />
         <button className={`rounded-full px-3 py-1 text-xs font-semibold ${current === "custom" ? "bg-stone-900 text-white" : "text-stone-600 hover:bg-stone-100"}`}>Go</button>
       </form>
     </div>

@@ -34,7 +34,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
   return (
     <div className="space-y-6">
       <p className="text-sm text-stone-500">{range.label}</p>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Stat label="Sales" value={formatINR(r.now.revenue)} change={r.change.revenue} />
         <Stat label="Orders" value={String(r.now.orders)} change={r.change.orders} />
         <Stat label="Average order value" value={formatINR(r.now.aov)} change={r.change.aov} />
@@ -70,7 +70,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
       <Card title="Latest orders" action={<Link href="/admin/orders" className="text-sm font-semibold text-brand">All orders →</Link>}>
         {recent?.length ? (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full whitespace-nowrap text-left text-sm">
               <tbody>
                 {recent.map((o) => (
                   <tr key={o.id} className="border-t border-stone-100">

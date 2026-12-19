@@ -110,12 +110,12 @@ export function LoginForm() {
       <div className="mt-5 space-y-2 text-center text-sm text-stone-600">
         {mode === "signin" && (
           <>
-            <p>New here? <button type="button" onClick={() => { setMode("signup"); setError(""); setInfo(""); }} className="font-semibold text-brand">Create an account</button></p>
-            <p><button type="button" onClick={() => { setMode("reset"); setError(""); setInfo(""); }} className="text-stone-500 underline">Forgot password?</button></p>
+            <p>New here? <button type="button" onClick={() => { setMode("signup"); setError(""); setInfo(""); }} className="inline-block py-2 font-semibold text-brand">Create an account</button></p>
+            <p><button type="button" onClick={() => { setMode("reset"); setError(""); setInfo(""); }} className="inline-block py-2 text-stone-500 underline">Forgot password?</button></p>
           </>
         )}
         {mode !== "signin" && (
-          <p>Already have an account? <button type="button" onClick={() => { setMode("signin"); setError(""); setInfo(""); }} className="font-semibold text-brand">Sign in</button></p>
+          <p>Already have an account? <button type="button" onClick={() => { setMode("signin"); setError(""); setInfo(""); }} className="inline-block py-2 font-semibold text-brand">Sign in</button></p>
         )}
       </div>
     </div>

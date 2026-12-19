@@ -12,7 +12,7 @@ export default async function ShopPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
       <h1 className="text-4xl font-black tracking-tight">Shop ready-made prints</h1>
-      <p className="mt-2 text-stone-600">Printed to order. Prices include GST.</p>
+      <p className="mt-2 text-stone-600">Printed to order. Prices include all taxes.</p>
       <ShopBrowser products={products} categories={categories} />
     </div>
   );
