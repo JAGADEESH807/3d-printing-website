@@ -12,6 +12,9 @@ export interface CartItem {
   personalisation: string;
   quantity: number;
   codAvailable?: boolean;
+  /** Keychain designer: the saved design and its private token. */
+  designId?: string;
+  designToken?: string;
 }
 
 interface CartContextValue {
@@ -29,7 +32,7 @@ const CartContext = createContext<CartContextValue | null>(null);
 const KEY = "cart-v1";
 
 const sameLine = (a: CartItem, b: CartItem) =>
-  a.productId === b.productId && a.colour === b.colour && a.personalisation === b.personalisation;
+  a.productId === b.productId && a.colour === b.colour && a.personalisation === b.personalisation && a.designId === b.designId;
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);

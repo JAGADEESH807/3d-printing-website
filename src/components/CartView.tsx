@@ -23,19 +23,21 @@ export function CartView({ freeShippingAbove, flatRate }: { freeShippingAbove: n
   return (
     <div className="mt-8 grid gap-8 lg:grid-cols-[1.6fr_1fr]">
       <ul className="space-y-3">
-        {items.map((item, i) => (
+        {items.map((item, i) => {
+          const href = item.designId ? `/designer?design=${item.designId}&token=${item.designToken}` : `/shop/${item.slug}`;
+          return (
           <li key={`${item.productId}-${item.colour}-${item.personalisation}`} className="flex gap-4 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
-            <Link href={`/shop/${item.slug}`} className="w-24 shrink-0">
+            <Link href={href} className="w-24 shrink-0">
               <ProductImage src={item.image} alt={item.name} className="aspect-square rounded-xl" sizes="96px" />
             </Link>
             <div className="flex flex-1 flex-col">
               <div className="flex justify-between gap-2">
-                <Link href={`/shop/${item.slug}`} className="font-semibold hover:text-brand">{item.name}</Link>
+                <Link href={href} className="font-semibold hover:text-brand">{item.name}</Link>
                 <p className="font-bold">{formatINR(item.price * item.quantity)}</p>
               </div>
               <p className="text-sm text-stone-500">
                 {item.colour}
-                {item.personalisation && <> · Text: “{item.personalisation}”</>}
+                {item.personalisation && (item.designId ? <>{item.personalisation}</> : <> · Text: “{item.personalisation}”</>)}
               </p>
               <div className="mt-auto flex items-center justify-between pt-2">
                 <div className="flex items-center rounded-full ring-1 ring-stone-300">
@@ -47,7 +49,8 @@ export function CartView({ freeShippingAbove, flatRate }: { freeShippingAbove: n
               </div>
             </div>
           </li>
-        ))}
+          );
+        })}
       </ul>
       <aside className="h-fit rounded-3xl bg-white p-6 ring-1 ring-stone-200 lg:sticky lg:top-24">
         {remaining > 0 ? (

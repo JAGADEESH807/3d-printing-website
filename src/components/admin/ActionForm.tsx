@@ -24,7 +24,7 @@ export function ActionForm({
           {pending ? "Saving…" : submitLabel}
         </button>
         {state.message && (
-          <p role="status" className={`text-sm ${state.ok ? "text-green-700" : "text-red-600"}`}>{state.message}</p>
+          <p role="status" className={`whitespace-pre-line text-sm ${state.ok ? "text-green-700" : "text-red-600"}`}>{state.message}</p>
         )}
       </div>
     </form>
