@@ -21,7 +21,7 @@ spec.loader.exec_module(T)
 # (sheet, index, id, name, occasion, description, extra options)
 S1, S2 = 1, 2
 CHARMS = [
-    (S1, 0, "star-name", "Birthday star", "birthday", "A chunky star with a name and a birthday cake.", {"text": "0.08,0.34,0.84,0.32", "colours": 3, "label": "Name", "default": "Arjun", "palette": "yellow,navy,white"}),
+    (S1, 0, "star-name", "Birthday star", "birthday", "A chunky star with a name and a birthday cake.", {"vy": 0.6, "edge": "navy", "text": "0.08,0.34,0.84,0.32", "colours": 3, "label": "Name", "default": "Arjun", "palette": "yellow,navy,white"}),
     (S1, 1, "initials-heart", "Initials heart", "anniversary", "A heart with a rim and your two initials.", {"text": "0.16,0.33,0.68,0.30", "colours": 3, "label": "Initials", "default": "A & S", "palette": "red,white"}),
     (S1, 2, "grad-cap", "Graduation cap", "graduation", "A mortarboard with a gold tassel and laurel.", {"palette": "black,yellow"}),
     (S1, 3, "wedding-rings", "Wedding rings", "wedding", "Two gold rings with a diamond and a little heart.", {"palette": "yellow,white,red"}),
@@ -74,9 +74,9 @@ CHARMS = [
     (S2, 26, "tent", "Camping tent", "hobbies", "A tent between pine trees under a mountain.", {"palette": "green,yellow,blue,white"}),
     (S2, 27, "car", "Sports car", "hobbies", "A red sports car, front view.", {"palette": "red,black,white,yellow"}),
     (S2, 28, "motorbike", "Motorbike", "hobbies", "A red sports bike.", {"palette": "black,red,white,grey"}),
-    (S2, 29, "star-arjun", "Name star", "birthday", "A star with your name and a little star.", {"text": "0.14,0.36,0.74,0.30", "colours": 3, "label": "Name", "default": "Arjun", "palette": "yellow,navy,blue"}),
+    (S2, 29, "star-arjun", "Name star", "birthday", "A star with your name and a little star.", {"text": "0.14,0.36,0.74,0.30", "colours": 3, "label": "Name", "default": "Arjun", "palette": "yellow,blue"}),
 ]
-SHEETS = {S1: (4, 6, 0.62), S2: (5, 6, 0.53)}
+SHEETS = {S1: (4, 6, 0.8), S2: (5, 6, 0.8)}
 
 
 def main():
@@ -97,10 +97,11 @@ def main():
         path = os.path.join(art_dir, f"{art_id}.json")
         if not only or cid in only:
             cols, rows, vy = SHEETS[sheet]
+            vy = opt.get("vy", vy)  # how much of the cell around its centre to search (charms spill past the grid)
             img, centre = T.grid_cell(a.sheet1 if sheet == S1 else a.sheet2, cols, rows, vy, idx)
             fg = T.foreground(img, opt.get("tol", 3))
             mask = T.fill_holes(T.pick_component(fg, centre))
-            args = SimpleNamespace(id=art_id, size=a.size, colours=opt.get("colours", 4), min_feature=0.8, text=opt.get("text"), palette=opt.get("palette"), keep_loop=False, debug=False)
+            args = SimpleNamespace(id=art_id, size=a.size, colours=opt.get("colours", 4), min_feature=0.8, text=opt.get("text"), palette=opt.get("palette"), edge_colours=opt.get("edge"), keep_loop=False, debug=False)
             out, _, _ = T.trace(img, mask, args)
             with open(path, "w") as f:
                 json.dump(out, f, separators=(",", ":"))
