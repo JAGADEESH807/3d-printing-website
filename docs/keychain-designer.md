@@ -47,6 +47,24 @@ The script can only use shapes, decorations and fonts that exist in code (listed
 
 For built-in templates: add a `template({...})` to `defaultTemplates` in `templates.ts`, then regenerate pictures with `npx tsx tests/render-templates.mts /tmp/t.html raised` and the Playwright snippet in that file's header comment (thumbnails go in `public/designer/templates/<slug>.png`), and run `npm run test:designer`. In admin, **Add N new designs** copies built-in templates that the database doesn't have yet. Deleted templates are not brought back (their saved versions mark them as deleted).
 
+### Picture charms (traced from a picture, up to 4 colours)
+
+Charms that should look like a reference picture use shape type `"art"`. The picture is traced once into colour layers, stored as `public/designer/art/<id>.json` (`ArtData` in `art.ts`): a silhouette, the keyring hole position, an optional text box, and up to four layers (`base` = body, then slots `a`, `b`, `c`). Each layer is a list of flat `[x0,y0,x1,y1,...]` polygons in mm around the centre; outlines run counter-clockwise and holes clockwise. The engine scales the art to the template's `width` × `height`, cuts the keyring hole with a ring around it, and raises slots `a`/`b`/`c` by `raisedHeight` in their own colours. Customers pick each slot's colour (`artSlots` in the template: `{ "slot": "a", "label": "Hair", "default": "black" }`); price = base + `twoColour` per extra colour. Three or four colours side by side need a multi-colour printer (AMS type).
+
+Tracing one picture (Python 3 with `pip install opencv-python-headless numpy`):
+
+```
+python3 scripts/trace-charm.py --image picture.png --id charm-my-cat --out public/designer/art/charm-my-cat.json \
+  --palette white,black,orange,pink --size 48 --preview /tmp/p.png
+```
+
+- `--palette` lists filament colour ids, body first. Every pixel takes the closest one, so pick the colours you see in the picture (at most 4). This works much better than automatic colours.
+- `--text x,y,w,h` (fractions of the charm box) clears an area for the customer's name and records it as the text box.
+- `--min-feature 0.8` drops details thinner than 0.8 mm at print size; `--tol` adjusts background removal on a white background.
+- Pictures with several charms in a grid: `--grid SHEET COLS ROWS VY --index N` (VY = share of each cell that is picture, above its label; see `--help`). The tracer keeps the piece nearest the centre, so labels under each picture are ignored.
+
+Then add the template with `"shape": { "type": "art", "art": "charm-my-cat", "width": 48, "height": 48 }`, the `artSlots`, and the keyring at the traced hole. `scripts/charms-from-sheets.py` does all of this for Jey's two picture sheets and writes `src/lib/designer/charms.generated.ts`; it is the example to copy for another sheet. Old simple versions those charms replace are listed in `RETIRED_TEMPLATES`, and **Add new designs** in admin hides them.
+
 **Delete** (on a template's edit page, type the slug to confirm) removes it for customers at once. Its saved versions stay, so carts and past orders that used it still open and print. To hide it for a while instead, untick "Shown to customers".
 
 Text size: customers can shrink each text field to 40 % of the largest size that fits (`textScale`); the page shows the letter height in mm.

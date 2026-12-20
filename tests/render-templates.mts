@@ -7,16 +7,19 @@ import opentype from "opentype.js";
 import { readFileSync, writeFileSync } from "node:fs";
 import { buildDesign } from "../src/lib/designer/engine.ts";
 import { DESIGNER_FONTS } from "../src/lib/designer/fonts.ts";
-import { defaultColours, defaultTemplates } from "../src/lib/designer/templates.ts";
+import { builtInTemplates as defaultTemplates, defaultColours } from "../src/lib/designer/templates.ts";
+import type { ArtData } from "../src/lib/designer/art.ts";
 import { defaultDesign } from "../src/lib/designer/validate.ts";
 const wasm = await Module(); wasm.setup();
+const artCache = new Map<string, ArtData>();
+const artOf = (id: string) => { if (!artCache.has(id)) artCache.set(id, JSON.parse(readFileSync(`public/designer/art/${id}.json`, "utf8"))); return artCache.get(id)!; };
 const fonts = new Map(DESIGNER_FONTS.map((f) => { const b = readFileSync(`public/designer/fonts/${f.file}`); return [f.id, opentype.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength))]; }));
 const hex = (id: string) => defaultColours.find((c) => c.id === id)?.hex ?? "#888";
 let html = `<body style="display:flex;flex-wrap:wrap;gap:12px;font:12px sans-serif;background:#ddd">`;
 const mode = process.argv[3] ?? "raised";
 for (const t of defaultTemplates.filter((x) => !process.env.ONLY || process.env.ONLY.split(",").includes(x.slug) || (process.env.ONLY === "new" && defaultTemplates.indexOf(x) >= 47))) {
   const d = { ...defaultDesign(t, 1, defaultColours), textMode: mode as any, ...(process.argv[4] ? { font: process.argv[4] } : {}), ...(process.argv[5] ? { holeDiameter: Number(process.argv[5]) } : {}) };
-  const r = buildDesign(wasm, (id) => fonts.get(id) as any, t, d);
+  const r = buildDesign(wasm, (id) => fonts.get(id) as any, t, d, artOf);
   let svg = "";
   if (r.stats) {
     const tris: [number, string, string][] = [];

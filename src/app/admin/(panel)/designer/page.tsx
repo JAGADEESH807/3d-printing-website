@@ -6,7 +6,7 @@ import { getServerSupabase } from "@/lib/supabase/server";
 import { formatINR } from "@/lib/pricing";
 import { Card, Loading, NotConnected, PageTitle, inputClass } from "@/components/admin/ui";
 import { ActionForm } from "@/components/admin/ActionForm";
-import { defaultTemplateRecords } from "@/lib/designer/templates";
+import { RETIRED_TEMPLATES, defaultTemplateRecords } from "@/lib/designer/templates";
 import { addNewStarters, importStarterCatalog, saveColour, saveOccasion } from "../../designer-actions";
 
 export const metadata = { title: "Keychain designer" };
@@ -34,6 +34,8 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
   const starter = source.occasions === "starter" || source.colours === "starter" || source.templates === "starter";
   // Built-in designs that are newer than the database copy (deleted ones keep a saved version, so they don't count).
   let missing = 0;
+  // Old simple designs that the traced picture charms replace, still showing to customers.
+  const retired = starter ? 0 : templates.filter((t) => t.active && RETIRED_TEMPLATES.includes(t.config.slug)).length;
   if (!starter) {
     const { data: v } = await supabase.from("designer_template_versions").select("template_slug");
     const known = new Set([...templates.map((t) => t.config.slug), ...(v ?? []).map((r) => r.template_slug)]);
@@ -43,12 +45,18 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
   return (
     <div className="space-y-6">
       {sp.deleted && <p className="rounded-xl bg-green-50 px-4 py-3 text-sm text-green-800">Template deleted. Past orders that used it still open and print.</p>}
-      {sp.added && <p className="rounded-xl bg-green-50 px-4 py-3 text-sm text-green-800">Added {String(sp.added)} new built-in design{sp.added === "1" ? "" : "s"}.</p>}
-      {missing > 0 && (
+      {sp.added && <p className="rounded-xl bg-green-50 px-4 py-3 text-sm text-green-800">Added {String(sp.added)} new built-in design{sp.added === "1" ? "" : "s"}{sp.hidden && sp.hidden !== "0" ? ` and hid ${String(sp.hidden)} old one${sp.hidden === "1" ? "" : "s"}` : ""}.</p>}
+      {(missing > 0 || retired > 0) && (
         <Card>
-          <p className="text-sm">{missing} new built-in design{missing === 1 ? " is" : "s are"} available that your database doesn&apos;t have yet. Templates you deleted won&apos;t come back.</p>
+          <p className="text-sm">
+            {missing > 0 && <>{missing} new built-in design{missing === 1 ? " is" : "s are"} available that your database doesn&apos;t have yet. Templates you deleted won&apos;t come back. </>}
+            {retired > 0 && <>{retired} older simple design{retired === 1 ? " has" : "s have"} been replaced by picture charms and will be hidden (not deleted; you can switch them back on).</>}
+          </p>
           <form action={addNewStarters} className="mt-3">
-            <button className="rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white">Add {missing} new design{missing === 1 ? "" : "s"}</button>
+            <button className="rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white">
+              {missing > 0 ? `Add ${missing} new design${missing === 1 ? "" : "s"}` : "Update designs"}
+              {retired > 0 ? ` and hide ${retired} old` : ""}
+            </button>
           </form>
         </Card>
       )}

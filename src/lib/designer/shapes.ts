@@ -460,6 +460,8 @@ export function baseShape(g: Geo, shape: { type: BaseShapeType; width: number; h
       const dome = difference(g, circle(g, 5.8, 0, 3.5), rect(g, 14, 7, 0, 0));
       return fit(g, soften(g, union(g, [circle(g, 7.5, 0, -3), brim, dome]), 0.5, 0.8), w, h);
     }
+    case "art":
+      // Built from the picture file by the engine; this is only a fallback.
     case "outline":
       // Built around the text by the engine; this is only a fallback.
       return g.s.t(rect(g, w - 8, h - 8).offset(4, ROUND, 2, 48));

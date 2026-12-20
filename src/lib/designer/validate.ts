@@ -3,7 +3,7 @@ import { fontById } from "./fonts";
 import { templateDefaults, textFieldDefaults } from "./templates";
 import { DESIGN_SCHEMA_VERSION, type DesignConfig, type DesignerColour, type Issue, type TemplateConfig } from "./types";
 
-export const SHAPES = ["roundedRect", "circle", "oval", "heart", "star", "tree", "tag", "bone", "hexagon", "house", "cloud", "shield", "puzzle", "dogtag", "ghost", "cat", "dog", "dino", "astronaut", "ninja", "fox", "paw", "controller", "rings", "rakhi", "lotus", "diya", "gradcap", "books", "dome", "crescent", "flower", "pumpkin", "gear", "guitar", "car", "bike", "mug", "suitcase", "bird", "panda", "koala", "bunny", "husky", "elephant", "owl", "peacock", "unicorn", "cake", "cupcake", "balloons", "gift", "crown", "partyhat", "trident", "ganesha", "jersey", "robot", "strawhat", "outline"];
+export const SHAPES = ["roundedRect", "circle", "oval", "heart", "star", "tree", "tag", "bone", "hexagon", "house", "cloud", "shield", "puzzle", "dogtag", "ghost", "cat", "dog", "dino", "astronaut", "ninja", "fox", "paw", "controller", "rings", "rakhi", "lotus", "diya", "gradcap", "books", "dome", "crescent", "flower", "pumpkin", "gear", "guitar", "car", "bike", "mug", "suitcase", "bird", "panda", "koala", "bunny", "husky", "elephant", "owl", "peacock", "unicorn", "cake", "cupcake", "balloons", "gift", "crown", "partyhat", "trident", "ganesha", "jersey", "robot", "strawhat", "art", "outline"];
 const isNum = (v: unknown, min = -Infinity, max = Infinity): v is number => typeof v === "number" && Number.isFinite(v) && v >= min && v <= max;
 const isStr = (v: unknown, max = 200): v is string => typeof v === "string" && v.length <= max;
 
@@ -19,6 +19,15 @@ export function checkTemplate(t: unknown): string[] {
   else {
     if (!isNum(c.shape.width, 15, 120)) e.push("shape.width must be 15 to 120 mm.");
     if (!isNum(c.shape.height, 10, 120)) e.push("shape.height must be 10 to 120 mm.");
+    if (c.shape.type === "art" && (!isStr(c.shape.art, 80) || !/^[a-z0-9-]+$/.test(c.shape.art)))
+      e.push('shape.art must name a traced picture in /designer/art/ (e.g. "charm-dino"), made with scripts/trace-charm.py.');
+  }
+  if (c.artSlots != null) {
+    if (!Array.isArray(c.artSlots) || c.artSlots.length > 3) e.push("artSlots must be a list of up to 3 colour slots (a, b, c).");
+    else
+      c.artSlots.forEach((a, i) => {
+        if (!["a", "b", "c"].includes(a?.slot) || !isStr(a?.label, 40) || !isStr(a?.default, 40)) e.push(`artSlots[${i}] needs slot (a, b or c), label and default colour.`);
+      });
   }
   if (!isNum(c.thickness, 1.6, 8)) e.push("thickness must be 1.6 to 8 mm.");
   if (!c.border || typeof c.border.enabled !== "boolean" || !isNum(c.border.width, 0.8, 4)) e.push("border needs enabled (true/false) and width 0.8 to 4 mm.");
@@ -66,14 +75,14 @@ export function checkTemplate(t: unknown): string[] {
 const TEMPLATE_KEYS = new Set<string>([
   "slug", "name", "occasion", "description", "shape", "thickness", "border", "keyring", "textFields", "fonts", "defaultFont",
   "textModes", "raisedHeight", "recessDepth", "decorations", "colours", "defaultBaseColour", "defaultDetailColour",
-  "defaultDecoColour", "defaultRimColour", "pricing", "minFeature", "scale", "exports", "thumbnail",
+  "defaultDecoColour", "defaultRimColour", "pricing", "minFeature", "scale", "exports", "thumbnail", "artSlots",
 ]);
 const FIELD_KEYS = new Set(["id", "label", "placeholder", "default", "maxCharacters", "required", "region", "minSize", "maxSize", "kind"]);
 const ANCHOR_KEYS = new Set(["id", "label", "x", "y", "size", "rotation", "allowed", "default"]);
 /** Colour names people often use, mapped to our colour ids. */
 const COLOUR_ALIASES: Record<string, string> = {
-  gold: "silk-gold", silver: "silk-silver", navy: "blue", charcoal: "black", cream: "white", ivory: "white",
-  tan: "orange", brown: "orange", lavender: "purple", violet: "purple", gray: "grey", maroon: "red", lime: "green",
+  gold: "silk-gold", silver: "silk-silver", charcoal: "black", cream: "beige", ivory: "white",
+  tan: "beige", lavender: "purple", violet: "purple", gray: "grey", maroon: "red", lime: "green",
 };
 
 /**
@@ -157,6 +166,7 @@ export function defaultDesign(t: TemplateConfig, version: number, colours: Desig
     twoColour: true,
     decoColour: t.defaultDecoColour && list.some((c) => c.id === t.defaultDecoColour) ? t.defaultDecoColour : null,
     rimColour: t.defaultRimColour && list.some((c) => c.id === t.defaultRimColour) ? t.defaultRimColour : null,
+    ...(t.artSlots?.length ? { artColours: Object.fromEntries(t.artSlots.map((a) => [a.slot, list.some((c) => c.id === a.default) ? a.default : pick(t.defaultDetailColour, 1)])) } : {}),
     scale: 1,
     holeDiameter: t.keyring.diameter,
     textScale: Object.fromEntries(t.textFields.map((f) => [f.id, 1])),
@@ -203,6 +213,9 @@ export function sanitizeDesign(raw: unknown, t: TemplateConfig, version: number,
     twoColour: typeof d.twoColour === "boolean" ? d.twoColour : base.twoColour,
     decoColour: d.decoColour === undefined ? base.decoColour : colourOk(d.decoColour) ? d.decoColour : null,
     rimColour: d.rimColour === undefined ? base.rimColour : colourOk(d.rimColour) ? d.rimColour : null,
+    ...(t.artSlots?.length
+      ? { artColours: Object.fromEntries(t.artSlots.map((a) => [a.slot, colourOk(d.artColours?.[a.slot]) ? d.artColours![a.slot] : base.artColours![a.slot]])) }
+      : {}),
     scale,
     holeDiameter: holeLimits(t).clamp(d.holeDiameter),
     textScale: Object.fromEntries(
@@ -212,7 +225,7 @@ export function sanitizeDesign(raw: unknown, t: TemplateConfig, version: number,
       }),
     ),
   };
-  if (design.twoColour && design.baseColour === design.detailColour)
+  if (design.twoColour && t.textFields.length > 0 && t.shape.type !== "art" && design.baseColour === design.detailColour)
     issues.push({ level: "warning", message: "Both colours are the same. Pick a different detail colour, or switch to one colour to save the extra charge." });
   return { design, issues };
 }
@@ -242,9 +255,12 @@ export function colourPlan(t: TemplateConfig, d: DesignConfig) {
   const text = multi ? d.detailColour : d.baseColour;
   const deco = multi && raised && hasDeco ? (d.decoColour ?? d.detailColour) : text;
   const rim = multi && raised && t.border.enabled ? (d.rimColour ?? d.detailColour) : text;
-  const used = [d.baseColour, text, ...(hasDeco ? [deco] : []), ...(t.border.enabled && raised ? [rim] : [])];
-  const list = [...new Set(used)].slice(0, MAX_COLOURS);
-  return { base: d.baseColour, text, deco, rim, list, count: list.length };
+  const art: Record<string, string> = {};
+  for (const slot of t.shape.type === "art" ? (t.artSlots ?? []) : []) art[slot.slot] = multi && raised ? (d.artColours?.[slot.slot] ?? slot.default) : d.baseColour;
+  const hasText = t.textFields.length > 0;
+  const used = [d.baseColour, ...(hasText ? [text] : []), ...(hasDeco ? [deco] : []), ...(t.border.enabled && raised ? [rim] : []), ...Object.values(art)];
+  const list = [...new Set(used)];
+  return { base: d.baseColour, text, deco, rim, art, list, count: list.length };
 }
 
 /** Price in rupees (GST included): base price plus the charge for each extra colour. */

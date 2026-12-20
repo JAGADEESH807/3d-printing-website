@@ -1,3 +1,4 @@
+import { charmTemplates } from "./charms.generated";
 import type { DesignerColour, Occasion, TemplateConfig, TemplateRecord, TextFieldConfig } from "./types";
 
 /**
@@ -43,6 +44,10 @@ export const defaultColours: DesignerColour[] = [
   { id: "grey", name: "Grey", hex: "#8d8d8d", available: true, sort: 10 },
   { id: "silk-gold", name: "Silk gold", hex: "#d4a72c", available: true, sort: 11 },
   { id: "silk-silver", name: "Silk silver", hex: "#c0c4c8", available: true, sort: 12 },
+  { id: "beige", name: "Beige (skin)", hex: "#efd2b0", available: true, sort: 13 },
+  { id: "brown", name: "Brown", hex: "#8a5a2b", available: true, sort: 14 },
+  { id: "navy", name: "Navy", hex: "#1f2a5a", available: true, sort: 15 },
+  { id: "sky-blue", name: "Sky blue", hex: "#6ec1f0", available: true, sort: 16 },
 ];
 
 const ALL_FONTS = ["rounded-bold", "playful", "modern", "retro", "tall-caps", "script", "classic-script"];
@@ -1775,4 +1780,21 @@ export const defaultTemplates: TemplateConfig[] = [
   }),
 ];
 
-export const defaultTemplateRecords: TemplateRecord[] = defaultTemplates.map((config, i) => ({ config, version: 1, active: true, sort: i + 1 }));
+/**
+ * Simple drawn versions of the charms, replaced by the picture charms below (Jey asked for
+ * designs that match the reference pictures). "Add new designs" in admin hides them.
+ */
+export const RETIRED_TEMPLATES = [
+  "halloween-ghost", "lucky-cat", "puppy-pal", "dino-buddy", "space-astronaut", "anime-ninja", "magical-girl", "kitsune-mask",
+  "paw-bone", "pet-portrait", "game-controller", "cricket-bat", "camping-adventure", "ring-pair", "couple-heart", "nurse-heart",
+  "star-cake", "tree-ornaments", "grad-cap-shape", "student-books", "diya-festival", "lotus-charm", "rakhi-charm", "parrot-pal",
+  "hibiscus-flower", "eid-moon", "holi-colours", "baby-feet", "jack-o-lantern", "engineer-gear", "music-guitar", "sports-car",
+  "motorbike", "travel-suitcase", "football-crest", "zodiac-leo", "valentine-hearts", "just-married",
+];
+
+/** Picture charms traced from Jey's reference sheets (up to 4 colours). */
+const pictureCharms: TemplateConfig[] = charmTemplates.map((c) => template({ ...c, fonts: ALL_FONTS, scale: { min: 0.8, max: 1.2 } }));
+
+export const builtInTemplates: TemplateConfig[] = [...pictureCharms, ...defaultTemplates.filter((t) => !RETIRED_TEMPLATES.includes(t.slug))];
+
+export const defaultTemplateRecords: TemplateRecord[] = builtInTemplates.map((config, i) => ({ config, version: 1, active: true, sort: i + 1 }));

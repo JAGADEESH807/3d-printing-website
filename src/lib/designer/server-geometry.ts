@@ -2,6 +2,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { ManifoldToplevel } from "manifold-3d";
+import { isArtData, type ArtData } from "./art";
 import { buildDesign } from "./engine";
 import { DESIGNER_FONTS, fontById } from "./fonts";
 import type { GlyphFont } from "./text";
@@ -24,6 +25,23 @@ async function font(id: string) {
   return p;
 }
 
+const arts = new Map<string, Promise<ArtData | null>>();
+
+async function art(id: string) {
+  if (!/^[a-z0-9-]+$/.test(id)) return null;
+  let p = arts.get(id);
+  if (!p) {
+    p = readFile(path.join(process.cwd(), "public/designer/art", `${id}.json`), "utf8")
+      .then((s) => {
+        const d: unknown = JSON.parse(s);
+        return isArtData(d) ? d : null;
+      })
+      .catch(() => null);
+    arts.set(id, p);
+  }
+  return p;
+}
+
 /**
  * Rebuilds a design on the server as a second check before it is saved.
  * Returns the first error, or null when it builds cleanly. If the geometry
@@ -37,8 +55,8 @@ export async function serverCheckDesign(t: TemplateConfig, d: DesignConfig): Pro
       w.setup();
       return w;
     });
-    const [w, f] = await Promise.all([wasm, font(d.font)]);
-    const r = buildDesign(w, () => f, t, d);
+    const [w, f, a] = await Promise.all([wasm, font(d.font), t.shape.type === "art" && t.shape.art ? art(t.shape.art) : null]);
+    const r = buildDesign(w, () => f, t, d, () => a);
     return r.ok ? null : (r.issues.find((i) => i.level === "error")?.message ?? "This design can't be printed.");
   } catch (e) {
     wasm = null;

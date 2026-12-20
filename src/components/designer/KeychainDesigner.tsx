@@ -7,7 +7,7 @@ import { useCart } from "@/lib/cart";
 import { formatINR } from "@/lib/pricing";
 import { getBrowserSupabase } from "@/lib/supabase/browser";
 import { buildDesign, type BuildResult } from "@/lib/designer/engine";
-import { downloadBlob, loadFont, loadManifold } from "@/lib/designer/client";
+import { downloadBlob, loadArt, loadFont, loadManifold } from "@/lib/designer/client";
 import { sha256, to3mf, toStl } from "@/lib/designer/exporters";
 import { DESIGNER_FONTS, fontById, fontUrl } from "@/lib/designer/fonts";
 import { decorationById } from "@/lib/designer/shapes";
@@ -90,9 +90,10 @@ export function KeychainDesigner({ catalog, initial, admin, dbConnected }: Desig
     setBusy(true);
     const timer = setTimeout(async () => {
       try {
-        const [wasm, font] = await Promise.all([loadManifold(), loadFont(sanitized.design.font)]);
+        const artId = template.shape.type === "art" ? template.shape.art : undefined;
+        const [wasm, font, art] = await Promise.all([loadManifold(), loadFont(sanitized.design.font), artId ? loadArt(artId) : null]);
         if (id !== buildId.current) return;
-        const r = buildDesign(wasm, (f) => (f === sanitized.design.font ? font : null), template, sanitized.design);
+        const r = buildDesign(wasm, (f) => (f === sanitized.design.font ? font : null), template, sanitized.design, () => art);
         if (id !== buildId.current) return;
         // Keep the last good shape on screen if this one couldn't be built at all.
         setResult((prev) => (r.bodies.length || !prev.bodies.length ? r : { ...prev, ok: false, issues: r.issues }));
@@ -392,7 +393,19 @@ export function KeychainDesigner({ catalog, initial, admin, dbConnected }: Desig
               </label>
               {design.twoColour && (
                 <div className="mt-2 space-y-3">
-                  <ColourRow label={design.textMode === "raised" ? "Text" : "Letters"} palette={palette} value={design.detailColour} onPick={(id) => update({ detailColour: id })} />
+                  {template.shape.type === "art" &&
+                    (template.artSlots ?? []).map((a) => (
+                      <ColourRow
+                        key={a.slot}
+                        label={a.label}
+                        palette={palette}
+                        value={design.artColours?.[a.slot] ?? a.default}
+                        onPick={(id) => update({ artColours: { ...design.artColours, [a.slot]: id } })}
+                      />
+                    ))}
+                  {(template.shape.type !== "art" || template.textFields.length > 0) && (
+                    <ColourRow label={design.textMode === "raised" ? "Text" : "Letters"} palette={palette} value={design.detailColour} onPick={(id) => update({ detailColour: id })} />
+                  )}
                   {design.textMode === "raised" && hasDecoration && (
                     <ColourRow label="Decorations" palette={palette} value={design.decoColour ?? design.detailColour} onPick={(id) => update({ decoColour: id })} />
                   )}

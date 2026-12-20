@@ -13,7 +13,8 @@ import opentype from "opentype.js";
 import { unzipSync, strFromU8 } from "fflate";
 import { buildDesign } from "../src/lib/designer/engine.ts";
 import { DESIGNER_FONTS } from "../src/lib/designer/fonts.ts";
-import { defaultColours, defaultTemplates } from "../src/lib/designer/templates.ts";
+import { builtInTemplates as defaultTemplates, defaultColours } from "../src/lib/designer/templates.ts";
+import type { ArtData } from "../src/lib/designer/art.ts";
 import { allowedDecorations, checkTemplate, colourPlan, defaultDesign, designPrice, holeLimits, normaliseTemplate, sanitizeDesign } from "../src/lib/designer/validate.ts";
 import type { TemplateConfig } from "../src/lib/designer/types.ts";
 import { to3mf, toStl } from "../src/lib/designer/exporters.ts";
@@ -28,6 +29,11 @@ for (const f of DESIGNER_FONTS) {
 }
 const font = (id: string) => fonts.get(id) ?? null;
 const fontOf = font;
+const artCache = new Map<string, ArtData>();
+const artOf = (id: string) => {
+  if (!artCache.has(id)) artCache.set(id, JSON.parse(readFileSync(path.join(root, "public/designer/art", `${id}.json`), "utf8")));
+  return artCache.get(id)!;
+};
 const colourOf = (id: string) => defaultColours.find((c) => c.id === id) ?? { name: id, hex: "#888888" };
 
 /** Edges used by exactly two triangles, in opposite directions = closed, oriented surface. */
@@ -69,7 +75,7 @@ test("every template builds with its defaults, raised and recessed, one and two 
     for (const textMode of t.textModes) {
       for (const twoColour of [true, false]) {
         const d = { ...defaultDesign(t, 1, defaultColours), textMode, twoColour };
-        const r = buildDesign(wasm, font, t, d);
+        const r = buildDesign(wasm, font, t, d, artOf);
         const label = `${t.slug} ${textMode} ${twoColour ? "2c" : "1c"}`;
         assert.ok(r.ok, `${label}: ${r.issues.map((i) => i.message).join("; ")}`);
         assert.equal(r.issues.filter((i) => i.level === "error").length, 0);
@@ -78,7 +84,7 @@ test("every template builds with its defaults, raised and recessed, one and two 
         let minZ = Infinity;
         for (let i = 2; i < r.printMesh!.positions.length; i += 3) minZ = Math.min(minZ, r.printMesh!.positions[i]);
         assert.ok(Math.abs(minZ) < 1e-4, `${label}: bottom at ${minZ}`);
-        assert.ok((t.shape.type === "outline" || r.stats!.width >= t.shape.width - 2) && r.stats!.width < t.shape.width + 15, `${label}: width ${r.stats!.width}`);
+        assert.ok((t.shape.type === "outline" || t.shape.type === "art" || r.stats!.width >= t.shape.width - 2) && r.stats!.width < t.shape.width + 15, `${label}: width ${r.stats!.width}`);
         assert.ok(Math.abs(r.stats!.depth - (t.thickness + (r.bodies.length > 1 || textMode === "raised" ? t.raisedHeight : 0))) < 1.01, `${label}: depth ${r.stats!.depth}`);
         if (twoColour) assert.ok(r.bodies.length >= 2 && r.bodies.length <= 4 && r.stats!.colourCount <= 4, `${label}: ${r.bodies.length} bodies`);
         for (const b of r.bodies) assertWatertight(b.mesh.positions, b.mesh.indices, `${label} ${b.id}`);
@@ -107,13 +113,13 @@ test("every font prints a range of names on the reference template", async () =>
   for (const f of DESIGNER_FONTS) {
     for (const name of names) {
       const d = { ...defaultDesign(t, 1, defaultColours), font: f.id, texts: { name } };
-      const r = buildDesign(wasm, font, t, d);
+      const r = buildDesign(wasm, font, t, d, artOf);
       const label = `${f.id} "${name}"`;
       if (r.ok) assertWatertight(r.printMesh!.positions, r.printMesh!.indices, label);
       else assert.ok(r.issues.some((i) => i.level === "error" && /too long|can't print/.test(i.message)), `${label}: ${r.issues.map((i) => i.message).join("; ")}`);
     }
     // Short names must always work.
-    assert.ok(buildDesign(wasm, font, t, { ...defaultDesign(t, 1, defaultColours), font: f.id, texts: { name: "Jey" } }).ok, f.id);
+    assert.ok(buildDesign(wasm, font, t, { ...defaultDesign(t, 1, defaultColours), font: f.id, texts: { name: "Jey" } }, artOf).ok, f.id);
   }
 });
 
@@ -123,7 +129,7 @@ test("long and unsupported text is rejected with a clear message", async () => {
   const t = defaultTemplates.find((x) => x.slug === "christmas-tree")!;
   const tooLong = sanitizeDesign({ ...defaultDesign(t, 1, defaultColours), texts: { name: "Bartholomew Jones" } }, t, 1, defaultColours);
   assert.ok(tooLong.issues.some((i) => i.level === "error" && /up to 10/.test(i.message)));
-  const tamil = buildDesign(wasm, font, t, { ...defaultDesign(t, 1, defaultColours), texts: { name: "அம்மா" } });
+  const tamil = buildDesign(wasm, font, t, { ...defaultDesign(t, 1, defaultColours), texts: { name: "அம்மா" } }, artOf);
   assert.equal(tamil.ok, false);
   assert.match(tamil.issues[0].message, /can't print/);
   const empty = sanitizeDesign({ texts: { name: "  " } }, t, 1, defaultColours);
@@ -152,7 +158,7 @@ test("text never touches decorations or the hole, at every hole size", async () 
     for (const font of ["classic-script", "script", "rounded-bold", "tall-caps"]) {
       for (const hole of [4, 5.5, 7]) {
         const d = { ...defaultDesign(t, 1, defaultColours), font, holeDiameter: hole };
-        const r = buildDesign(wasm, fontOf, t, d);
+        const r = buildDesign(wasm, fontOf, t, d, artOf);
         const label = `${t.slug} ${font} hole ${hole}`;
         // Either it builds cleanly or it says clearly why not.
         if (!r.ok) assert.ok(r.issues.some((i) => i.level === "error" && /doesn't fit|too long/.test(i.message)), `${label}: ${r.issues.map((i) => i.message).join("; ")}`);
@@ -171,7 +177,7 @@ test("every allowed decoration works with every hole size", async () => {
       for (const deco of allowedDecorations(t, a.id)) {
         for (let hole = min; hole <= max; hole += 0.5) {
           const d = { ...defaultDesign(t, 1, defaultColours), holeDiameter: hole, decorations: { ...defaultDesign(t, 1, defaultColours).decorations, [a.id]: deco } };
-          const r = buildDesign(wasm, fontOf, t, d);
+          const r = buildDesign(wasm, fontOf, t, d, artOf);
           assert.ok(r.ok, `${t.slug} ${deco} hole ${hole}: ${r.issues.map((i) => i.message).join("; ")}`);
         }
       }
@@ -182,9 +188,9 @@ test("every allowed decoration works with every hole size", async () => {
 test("four colours: body, text, decorations and rim are separate watertight parts, priced per extra colour", async () => {
   const wasm = await Module();
   wasm.setup();
-  const t = defaultTemplates.find((x) => x.slug === "football-crest")!;
+  const t = defaultTemplates.find((x) => x.slug === "club-round-badge")!;
   const { design } = sanitizeDesign({ ...defaultDesign(t, 1, defaultColours), baseColour: "green", detailColour: "white", decoColour: "black", rimColour: "yellow" }, t, 1, defaultColours);
-  const r = buildDesign(wasm, fontOf, t, design);
+  const r = buildDesign(wasm, fontOf, t, design, artOf);
   assert.ok(r.ok, r.issues.map((i) => i.message).join("; "));
   assert.equal(r.stats!.colourCount, 4);
   assert.equal(r.stats!.colourChangeAt, null);
@@ -203,14 +209,14 @@ test("pasted templates are tidied: unknown keys dropped, defaults filled, colour
     shape: { type: "star", width: 54, height: 52 }, keyring: { diameter: 5, x: 0, y: 27, wall: 2 },
     textFields: [{ id: "name", label: "Name", default: "Arjun", region: { x: 0, y: -2, w: 26, h: 8 }, minSize: 3, maxSize: 7, placeholder: "Arjun" }],
     decorations: [{ id: "motif", kind: "illustration", description: "a cake" }],
-    defaultBaseColour: "gold", defaultDetailColour: "navy",
+    defaultBaseColour: "gold", defaultDetailColour: "gray",
   });
   assert.deepEqual(checkTemplate(config), []);
   const c = config as TemplateConfig;
   assert.equal(c.slug, "my-star");
   assert.equal(c.occasion, "birthday");
   assert.equal(c.defaultBaseColour, "silk-gold");
-  assert.equal(c.defaultDetailColour, "blue");
+  assert.equal(c.defaultDetailColour, "grey");
   assert.equal(c.decorations.length, 0);
   assert.ok(notes.some((n) => /category/.test(n)));
 });

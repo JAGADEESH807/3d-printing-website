@@ -8,7 +8,7 @@
 
 export const DESIGN_SCHEMA_VERSION = 1;
 
-export type BaseShapeType = "roundedRect" | "circle" | "oval" | "heart" | "star" | "tree" | "tag" | "bone" | "hexagon" | "house" | "cloud" | "shield" | "puzzle" | "dogtag" | "ghost" | "cat" | "dog" | "dino" | "astronaut" | "ninja" | "fox" | "paw" | "controller" | "rings" | "rakhi" | "lotus" | "diya" | "gradcap" | "books" | "dome" | "crescent" | "flower" | "pumpkin" | "gear" | "guitar" | "car" | "bike" | "mug" | "suitcase" | "bird" | "panda" | "koala" | "bunny" | "husky" | "elephant" | "owl" | "peacock" | "unicorn" | "cake" | "cupcake" | "balloons" | "gift" | "crown" | "partyhat" | "trident" | "ganesha" | "jersey" | "robot" | "strawhat" | "outline";
+export type BaseShapeType = "roundedRect" | "circle" | "oval" | "heart" | "star" | "tree" | "tag" | "bone" | "hexagon" | "house" | "cloud" | "shield" | "puzzle" | "dogtag" | "ghost" | "cat" | "dog" | "dino" | "astronaut" | "ninja" | "fox" | "paw" | "controller" | "rings" | "rakhi" | "lotus" | "diya" | "gradcap" | "books" | "dome" | "crescent" | "flower" | "pumpkin" | "gear" | "guitar" | "car" | "bike" | "mug" | "suitcase" | "bird" | "panda" | "koala" | "bunny" | "husky" | "elephant" | "owl" | "peacock" | "unicorn" | "cake" | "cupcake" | "balloons" | "gift" | "crown" | "partyhat" | "trident" | "ganesha" | "jersey" | "robot" | "strawhat" | "art" | "outline";
 export type TextMode = "raised" | "recessed";
 
 export interface Region {
@@ -55,7 +55,10 @@ export interface TemplateConfig {
   occasion: string;
   description: string;
   /** Base body. */
-  shape: { type: BaseShapeType; width: number; height: number; cornerRadius?: number; points?: number };
+  /** art: the picture file id (public/designer/art/<id>.json) when type is "art". */
+  shape: { type: BaseShapeType; width: number; height: number; cornerRadius?: number; points?: number; art?: string };
+  /** Colour slots of an "art" picture: raised layers a, b, c with a label and starting colour. */
+  artSlots?: { slot: "a" | "b" | "c"; label: string; default: string }[];
   thickness: number;
   /** Raised rim around the edge, in the detail colour. */
   border: { enabled: boolean; width: number };
@@ -104,6 +107,8 @@ export interface DesignConfig {
   /** Optional own colours for raised decorations and rim (raised text only). Missing or null = the detail colour. */
   decoColour?: string | null;
   rimColour?: string | null;
+  /** Colours of an "art" picture's raised layers, by slot (a, b, c). */
+  artColours?: Record<string, string>;
   scale: number;
   /** Keyring hole diameter (mm). */
   holeDiameter?: number;

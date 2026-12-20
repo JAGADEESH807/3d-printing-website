@@ -3,6 +3,7 @@ import { baseShape, placeDecoration, Scope, shapeHelpers, type Geo } from "./sha
 import { capHeightRatio, missingCharacters, textOutline, type GlyphFont } from "./text";
 import type { DesignConfig, Issue, TemplateConfig } from "./types";
 import { colourPlan } from "./validate";
+import type { ArtData } from "./art";
 
 /** A triangle mesh in millimetres, Z up. */
 export interface MeshData {
@@ -60,7 +61,13 @@ function toMesh(m: Manifold): MeshData {
  * Builds the keychain from a template and a (sanitised) design.
  * Runs the same in the browser and in Node tests.
  */
-export function buildDesign(wasm: ManifoldToplevel, fonts: (id: string) => GlyphFont | null, t: TemplateConfig, d: DesignConfig): BuildResult {
+export function buildDesign(
+  wasm: ManifoldToplevel,
+  fonts: (id: string) => GlyphFont | null,
+  t: TemplateConfig,
+  d: DesignConfig,
+  art?: (id: string) => ArtData | null | undefined,
+): BuildResult {
   const s = new Scope();
   const g: Geo = { wasm, s };
   const { CrossSection: CS, Manifold: M } = wasm;
@@ -78,6 +85,46 @@ export function buildDesign(wasm: ManifoldToplevel, fonts: (id: string) => Glyph
     }
 
     const isOutline = t.shape.type === "outline";
+    // Picture charms: the outline and raised colour layers come from a traced picture file.
+    const isArt = t.shape.type === "art";
+    let artOutline: CrossSection | null = null;
+    const artLayers: { slot: string; cs: CrossSection }[] = [];
+    if (isArt) {
+      const data = t.shape.art && art ? art(t.shape.art) : null;
+      if (!data) {
+        issues.push({ level: "error", message: "The picture is still loading." });
+        return fail();
+      }
+      const f = Math.min(t.shape.width / data.width, t.shape.height / data.height) * k;
+      const toCS = (polys: number[][]) => {
+        const loops = polys
+          .filter((p) => p.length >= 6)
+          .map((p) => {
+            const pts: [number, number][] = [];
+            for (let i = 0; i + 1 < p.length; i += 2) pts.push([p[i] * f, p[i + 1] * f]);
+            return pts;
+          });
+        return loops.length ? s.t(s.t(new CS(loops)).simplify(0.02)) : null;
+      };
+      artOutline = toCS(data.silhouette);
+      if (!artOutline || artOutline.isEmpty()) {
+        issues.push({ level: "error", message: "This picture has no outline." });
+        return fail();
+      }
+      // Keep only the main piece of the outline (stray specks would print loose).
+      const parts = artOutline.decompose();
+      parts.forEach((p) => s.t(p));
+      artOutline = parts.reduce((a, b) => (b.area() > a.area() ? b : a));
+      // Close any spot where the outline pinches to a single point, then drop near-duplicate points.
+      artOutline = s.t(s.t(s.t(artOutline.offset(0.05, "Round", 2, 16)).offset(-0.05, "Round", 2, 16)).simplify(0.02));
+      for (const l of data.layers) {
+        if (l.slot === "base") continue;
+        const cs = toCS(l.polygons);
+        // A tiny round opening: rounds the pixel corners so no two parts touch at a single point
+        // (that would print as a zero-width joint and is not a clean solid).
+        if (cs && !cs.isEmpty()) artLayers.push({ slot: l.slot, cs: s.t(s.t(s.t(s.t(CS.intersection(cs, artOutline)).offset(-0.06, "Round", 2, 16)).offset(0.06, "Round", 2, 16)).simplify(0.02)) });
+      }
+    }
     const holeR = (d.holeDiameter ?? t.keyring.diameter) / 2;
     const keepOutR = holeR + Math.max(1, t.keyring.wall * 0.6);
 
@@ -106,7 +153,7 @@ export function buildDesign(wasm: ManifoldToplevel, fonts: (id: string) => Glyph
       holeKeepOut = circle(g, keepOutR, hx, hy, 48);
     };
     if (!isOutline) {
-      outline = s.t(baseShape(g, t.shape).scale(k));
+      outline = isArt ? artOutline! : s.t(baseShape(g, t.shape).scale(k));
       // A bigger hole than designed moves inward by the extra radius, so the loop doesn't
       // bulge past the edge, as far as it can without running into a decoration.
       const grow = holeR - t.keyring.diameter / 2;
@@ -119,7 +166,8 @@ export function buildDesign(wasm: ManifoldToplevel, fonts: (id: string) => Glyph
       }
       placeHole(t.keyring.x * k - (t.keyring.x / toCentre) * shift, t.keyring.y * k - (t.keyring.y / toCentre) * shift);
       inner = s.t(outline.offset(-(t.border.enabled ? t.border.width + 0.6 : 0.8), "Round", 2, 48));
-      const decoClear = deco2d ? s.t(deco2d.offset(1.2, "Round", 2, 24)) : null;
+      const clearOf = [deco2d, ...artLayers.map((l) => l.cs)].filter(Boolean) as CrossSection[];
+      const decoClear = clearOf.length ? s.t(union(g, clearOf).offset(1.2, "Round", 2, 24)) : null;
       allowed = difference(g, decoClear ? difference(g, inner, decoClear) : inner, holeKeepOut!);
     }
 
@@ -209,6 +257,14 @@ export function buildDesign(wasm: ManifoldToplevel, fonts: (id: string) => Glyph
     const body2d = union(g, pieces2d.filter((p) => p.area() > 0.5));
     const hole2d = circle(g, holeR, hx, hy, 48);
     const keepOut = holeKeepOut!;
+    // Art layers minus the hole area. Each layer is kept 0.15 mm in from the outline and 0.06 mm
+    // back from its neighbours, with corners rounded, so no two surfaces nearly meet: that keeps
+    // the solid clean for slicers, and the hairline gap doesn't show once printed.
+    const artInner = artLayers.length ? s.t(body2d.offset(-0.15, "Round", 2, 16)) : null;
+    const artCut = artLayers.map((l) => {
+      const cut = s.t(CS.intersection(difference(g, l.cs, keepOut), artInner!));
+      return { slot: l.slot, cs: s.t(s.t(s.t(cut.offset(-0.12, "Round", 2, 16)).offset(0.06, "Round", 2, 16)).simplify(0.01)) };
+    });
 
     // Rim, kept clear of the keyring hole.
     const rim2d = t.border.enabled ? difference(g, difference(g, outline!, s.t(outline!.offset(-t.border.width, "Round", 2, 48))), keepOut) : null;
@@ -238,7 +294,7 @@ export function buildDesign(wasm: ManifoldToplevel, fonts: (id: string) => Glyph
     // Raised mode: text, decorations and rim stand up from the base.
     // Recessed mode: text and decorations are cut into the top, with no rim.
     const art2d = artwork.length ? union(g, artwork) : null;
-    const raised2d = union(g, recessed ? [] : [...(art2d ? [art2d] : []), ...(rim2d ? [rim2d] : [])]);
+    const raised2d = union(g, recessed ? [] : [...(art2d ? [art2d] : []), ...(rim2d ? [rim2d] : []), ...artCut.map((l) => l.cs)]);
     const recess2d = recessed ? art2d : null;
 
     const D = t.recessDepth;
@@ -297,6 +353,12 @@ export function buildDesign(wasm: ManifoldToplevel, fonts: (id: string) => Glyph
       add(text2d, d.twoColour ? plan.text : d.baseColour);
       add(deco2d, d.twoColour ? plan.deco : d.baseColour);
       add(rim2d, d.twoColour ? plan.rim : d.baseColour);
+      const artName = new Map<string, string>();
+      for (const l of artCut) {
+        const colour = d.twoColour ? (plan.art[l.slot] ?? d.detailColour) : d.baseColour;
+        add(l.cs, colour);
+        artName.set(colour, t.artSlots?.find((x) => x.slot === l.slot)?.label ?? "Details");
+      }
       let taken: CrossSection | null = null;
       let n = 0;
       for (const [colour, parts] of groups) {
@@ -308,7 +370,7 @@ export function buildDesign(wasm: ManifoldToplevel, fonts: (id: string) => Glyph
         n++;
         bodies.push({
           id: n === 1 ? "detail" : `detail-${n}`,
-          name: groups.size === 1 ? "Raised details" : colour === plan.text ? "Raised text" : colour === plan.deco ? "Decorations" : "Rim",
+          name: groups.size === 1 ? "Raised details" : (artName.get(colour) ?? (colour === plan.text ? "Raised text" : colour === plan.deco ? "Decorations" : "Rim")),
           colour,
           mesh: toMesh(solid),
         });

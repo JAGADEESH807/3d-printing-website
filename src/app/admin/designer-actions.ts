@@ -8,7 +8,7 @@ import { readDesignerCatalog } from "@/lib/db/designer";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { checkTemplate, defaultDesign, normaliseTemplate } from "@/lib/designer/validate";
 import { serverCheckDesign } from "@/lib/designer/server-geometry";
-import { defaultColours, defaultOccasions, defaultTemplateRecords } from "@/lib/designer/templates";
+import { RETIRED_TEMPLATES, defaultColours, defaultOccasions, defaultTemplateRecords } from "@/lib/designer/templates";
 import type { TemplateConfig } from "@/lib/designer/types";
 import type { ActionState } from "./actions";
 
@@ -163,7 +163,7 @@ export async function addNewStarters(): Promise<void> {
   await requireAdmin();
   const supabase = db();
   const [{ data: tRows }, { data: vRows }, { data: oRows }, { data: cRows }] = await Promise.all([
-    supabase.from("designer_templates").select("slug, sort"),
+    supabase.from("designer_templates").select("slug, sort, active"),
     supabase.from("designer_template_versions").select("template_slug"),
     supabase.from("designer_occasions").select("slug"),
     supabase.from("designer_colours").select("id"),
@@ -186,6 +186,9 @@ export async function addNewStarters(): Promise<void> {
       { onConflict: "template_slug,version" },
     );
   }
+  // Old simple designs replaced by traced picture charms: hide them (kept, can be switched back on).
+  const retire = (tRows ?? []).filter((r) => r.active && RETIRED_TEMPLATES.includes(r.slug)).map((r) => r.slug);
+  if (retire.length) await supabase.from("designer_templates").update({ active: false }).in("slug", retire);
   updateTag(CATALOG_TAG);
-  redirect(`/admin/designer?added=${newTemplates.length}`);
+  redirect(`/admin/designer?added=${newTemplates.length}&hidden=${retire.length}`);
 }
