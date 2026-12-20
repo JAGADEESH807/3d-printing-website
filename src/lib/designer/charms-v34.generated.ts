@@ -2597,13 +2597,13 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
     "shape": {
       "type": "art",
       "art": "v4-cricketer-blue-cap",
-      "width": 43.0,
+      "width": 47.62,
       "height": 48.0
     },
     "keyring": {
       "diameter": 4,
-      "x": 0.81,
-      "y": 18.35,
+      "x": 0.89,
+      "y": 17.74,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -2625,11 +2625,6 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
         "slot": "b",
         "label": "Skin",
         "default": "beige"
-      },
-      {
-        "slot": "c",
-        "label": "White parts",
-        "default": "white"
       }
     ],
     "pricing": {
@@ -2646,12 +2641,12 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
       "type": "art",
       "art": "v4-cricketer-beard",
       "width": 48.0,
-      "height": 46.12
+      "height": 44.12
     },
     "keyring": {
       "diameter": 4,
       "x": 0,
-      "y": 20.56,
+      "y": 19.56,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
