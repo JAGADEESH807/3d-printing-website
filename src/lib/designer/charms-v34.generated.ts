@@ -2696,11 +2696,6 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
       },
       {
         "slot": "b",
-        "label": "White parts",
-        "default": "white"
-      },
-      {
-        "slot": "c",
         "label": "Blue parts",
         "default": "blue"
       }
@@ -2842,11 +2837,6 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
         "slot": "b",
         "label": "Skin",
         "default": "beige"
-      },
-      {
-        "slot": "c",
-        "label": "White parts",
-        "default": "white"
       }
     ],
     "pricing": {
