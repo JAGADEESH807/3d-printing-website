@@ -11,13 +11,13 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
     "shape": {
       "type": "art",
       "art": "charm-star-name",
-      "width": 45.62,
+      "width": 46.0,
       "height": 50.0
     },
     "keyring": {
       "diameter": 4,
-      "x": -0.01,
-      "y": 19.13,
+      "x": -0.02,
+      "y": 19.1,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -33,7 +33,7 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
         "region": {
           "x": -0.06,
           "y": 0.0,
-          "w": 38.25,
+          "w": 38.62,
           "h": 16.0
         },
         "minSize": 3,
@@ -193,13 +193,13 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
     "shape": {
       "type": "art",
       "art": "charm-ninja",
-      "width": 44.0,
+      "width": 42.62,
       "height": 50.0
     },
     "keyring": {
       "diameter": 4,
-      "x": 2.21,
-      "y": 19.14,
+      "x": 2.15,
+      "y": 19.32,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -237,13 +237,13 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
     "shape": {
       "type": "art",
       "art": "charm-sorcerer",
-      "width": 43.62,
+      "width": 41.75,
       "height": 50.0
     },
     "keyring": {
       "diameter": 4,
-      "x": -0.22,
-      "y": 19.03,
+      "x": -0.19,
+      "y": 19.28,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -281,13 +281,13 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
     "shape": {
       "type": "art",
       "art": "charm-kitsune",
-      "width": 44.12,
+      "width": 42.0,
       "height": 50.0
     },
     "keyring": {
       "diameter": 4,
-      "x": -0.85,
-      "y": 18.98,
+      "x": -0.83,
+      "y": 19.27,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -325,13 +325,13 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
     "shape": {
       "type": "art",
       "art": "charm-magic-girl",
-      "width": 48.62,
+      "width": 46.75,
       "height": 50.0
     },
     "keyring": {
       "diameter": 4,
-      "x": -0.43,
-      "y": 18.86,
+      "x": -0.41,
+      "y": 19.09,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -369,13 +369,13 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
     "shape": {
       "type": "art",
       "art": "charm-calico-cat",
-      "width": 43.5,
+      "width": 40.12,
       "height": 50.0
     },
     "keyring": {
       "diameter": 4,
-      "x": 0.02,
-      "y": 18.56,
+      "x": -0.02,
+      "y": 19.07,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -413,13 +413,13 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
     "shape": {
       "type": "art",
       "art": "charm-puppy",
-      "width": 47.88,
+      "width": 44.12,
       "height": 50.0
     },
     "keyring": {
       "diameter": 4,
-      "x": 0.71,
-      "y": 18.82,
+      "x": 0.65,
+      "y": 19.31,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -457,13 +457,13 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
     "shape": {
       "type": "art",
       "art": "charm-paw-bone",
-      "width": 48.75,
+      "width": 44.5,
       "height": 50.0
     },
     "keyring": {
       "diameter": 4,
-      "x": 0.68,
-      "y": 18.43,
+      "x": 0.64,
+      "y": 19.0,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -496,13 +496,13 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
     "shape": {
       "type": "art",
       "art": "charm-pet-portrait",
-      "width": 47.5,
+      "width": 42.38,
       "height": 50.0
     },
     "keyring": {
       "diameter": 4,
-      "x": 0.38,
-      "y": 18.94,
+      "x": 0.37,
+      "y": 19.58,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -540,13 +540,13 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
     "shape": {
       "type": "art",
       "art": "charm-dino",
-      "width": 44.25,
+      "width": 42.0,
       "height": 50.0
     },
     "keyring": {
       "diameter": 4,
-      "x": 2.62,
-      "y": 18.68,
+      "x": 2.5,
+      "y": 19.01,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -584,13 +584,13 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
     "shape": {
       "type": "art",
       "art": "charm-astronaut",
-      "width": 48.0,
+      "width": 45.38,
       "height": 50.0
     },
     "keyring": {
       "diameter": 4,
-      "x": 2.77,
-      "y": 18.72,
+      "x": 2.64,
+      "y": 19.07,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -629,12 +629,12 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
       "type": "art",
       "art": "charm-controller",
       "width": 50.0,
-      "height": 43.0
+      "height": 44.38
     },
     "keyring": {
       "diameter": 4,
       "x": 0.27,
-      "y": 15.38,
+      "y": 16.07,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -672,13 +672,13 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
     "shape": {
       "type": "art",
       "art": "charm-ghost",
-      "width": 49.38,
+      "width": 46.38,
       "height": 50.0
     },
     "keyring": {
       "diameter": 4,
-      "x": 1.14,
-      "y": 18.58,
+      "x": 1.09,
+      "y": 18.97,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -1064,12 +1064,12 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
       "type": "art",
       "art": "charm-hero",
       "width": 50.0,
-      "height": 47.75
+      "height": 49.75
     },
     "keyring": {
       "diameter": 4,
       "x": 2.01,
-      "y": 17.91,
+      "y": 18.91,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -1108,12 +1108,12 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
       "type": "art",
       "art": "charm-witch-girl",
       "width": 50.0,
-      "height": 46.88
+      "height": 47.5
     },
     "keyring": {
       "diameter": 4,
       "x": -0.11,
-      "y": 17.34,
+      "y": 17.65,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -1151,13 +1151,13 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
     "shape": {
       "type": "art",
       "art": "charm-lucky-cat",
-      "width": 47.12,
+      "width": 45.38,
       "height": 50.0
     },
     "keyring": {
       "diameter": 4,
-      "x": -0.93,
-      "y": 18.29,
+      "x": -0.89,
+      "y": 18.53,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -1196,12 +1196,12 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
       "type": "art",
       "art": "charm-puppy-bandana",
       "width": 50.0,
-      "height": 46.62
+      "height": 47.75
     },
     "keyring": {
       "diameter": 4,
       "x": -0.17,
-      "y": 17.04,
+      "y": 17.6,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -1239,13 +1239,13 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
     "shape": {
       "type": "art",
       "art": "charm-parrot",
-      "width": 48.38,
+      "width": 47.0,
       "height": 50.0
     },
     "keyring": {
       "diameter": 4,
-      "x": -0.51,
-      "y": 18.7,
+      "x": -0.46,
+      "y": 18.86,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -1283,13 +1283,13 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
     "shape": {
       "type": "art",
       "art": "charm-leo",
-      "width": 50.0,
-      "height": 45.5
+      "width": 48.88,
+      "height": 50.0
     },
     "keyring": {
       "diameter": 4,
-      "x": 0.39,
-      "y": 16.54,
+      "x": 0.38,
+      "y": 18.94,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -1328,12 +1328,12 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
       "type": "art",
       "art": "charm-hibiscus",
       "width": 50.0,
-      "height": 45.5
+      "height": 49.75
     },
     "keyring": {
       "diameter": 4,
       "x": 0.52,
-      "y": 16.28,
+      "y": 18.4,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -1372,12 +1372,12 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
       "type": "art",
       "art": "charm-wedding-couple",
       "width": 50.0,
-      "height": 41.12
+      "height": 45.88
     },
     "keyring": {
       "diameter": 4,
       "x": 0.06,
-      "y": 14.77,
+      "y": 17.14,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -1416,12 +1416,12 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
       "type": "art",
       "art": "charm-baby-feet",
       "width": 50.0,
-      "height": 42.88
+      "height": 47.88
     },
     "keyring": {
       "diameter": 4,
       "x": -0.32,
-      "y": 15.65,
+      "y": 18.15,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -1455,12 +1455,12 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
       "type": "art",
       "art": "charm-grad-diploma",
       "width": 50.0,
-      "height": 43.62
+      "height": 48.0
     },
     "keyring": {
       "diameter": 4,
       "x": -0.23,
-      "y": 15.91,
+      "y": 18.09,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -1499,12 +1499,12 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
       "type": "art",
       "art": "charm-books-apple",
       "width": 50.0,
-      "height": 41.25
+      "height": 46.62
     },
     "keyring": {
       "diameter": 4,
       "x": 1.99,
-      "y": 14.59,
+      "y": 17.28,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -1543,12 +1543,12 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
       "type": "art",
       "art": "charm-doctor-heart",
       "width": 50.0,
-      "height": 43.75
+      "height": 48.88
     },
     "keyring": {
       "diameter": 4,
       "x": 0.04,
-      "y": 15.0,
+      "y": 17.56,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -1587,12 +1587,12 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
       "type": "art",
       "art": "charm-engineer",
       "width": 50.0,
-      "height": 43.0
+      "height": 46.25
     },
     "keyring": {
       "diameter": 4,
       "x": 0.04,
-      "y": 15.2,
+      "y": 16.82,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -1631,12 +1631,12 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
       "type": "art",
       "art": "charm-diya-flame",
       "width": 50.0,
-      "height": 41.0
+      "height": 46.0
     },
     "keyring": {
       "diameter": 4,
       "x": 0.18,
-      "y": 14.92,
+      "y": 17.42,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -1675,12 +1675,12 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
       "type": "art",
       "art": "charm-holi",
       "width": 50.0,
-      "height": 39.0
+      "height": 43.25
     },
     "keyring": {
       "diameter": 4,
       "x": -0.24,
-      "y": 13.58,
+      "y": 15.7,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -1719,12 +1719,12 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
       "type": "art",
       "art": "charm-eid-moon",
       "width": 50.0,
-      "height": 42.75
+      "height": 47.25
     },
     "keyring": {
       "diameter": 4,
       "x": 1.78,
-      "y": 15.11,
+      "y": 17.36,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -1762,13 +1762,13 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
     "shape": {
       "type": "art",
       "art": "charm-tree-gifts",
-      "width": 50.0,
-      "height": 45.25
+      "width": 48.88,
+      "height": 50.0
     },
     "keyring": {
       "diameter": 4,
-      "x": 0.22,
-      "y": 16.15,
+      "x": 0.2,
+      "y": 18.67,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -1806,13 +1806,13 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
     "shape": {
       "type": "art",
       "art": "charm-pumpkin-witch",
-      "width": 50.0,
-      "height": 45.88
+      "width": 48.38,
+      "height": 50.0
     },
     "keyring": {
       "diameter": 4,
-      "x": -0.67,
-      "y": 16.17,
+      "x": -0.66,
+      "y": 18.47,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -1851,12 +1851,12 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
       "type": "art",
       "art": "charm-twin-hearts",
       "width": 50.0,
-      "height": 40.88
+      "height": 45.88
     },
     "keyring": {
       "diameter": 4,
       "x": 0.05,
-      "y": 14.37,
+      "y": 16.87,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -1890,12 +1890,12 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
       "type": "art",
       "art": "charm-mom-child",
       "width": 50.0,
-      "height": 41.38
+      "height": 47.38
     },
     "keyring": {
       "diameter": 4,
       "x": 0.05,
-      "y": 14.67,
+      "y": 17.67,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -1934,12 +1934,12 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
       "type": "art",
       "art": "charm-dad-kid",
       "width": 50.0,
-      "height": 44.0
+      "height": 46.38
     },
     "keyring": {
       "diameter": 4,
       "x": 0.31,
-      "y": 15.74,
+      "y": 16.93,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -1978,12 +1978,12 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
       "type": "art",
       "art": "charm-cricket-stumps",
       "width": 50.0,
-      "height": 45.38
+      "height": 47.25
     },
     "keyring": {
       "diameter": 4,
       "x": -0.36,
-      "y": 16.07,
+      "y": 17.01,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -2022,12 +2022,12 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
       "type": "art",
       "art": "charm-football",
       "width": 50.0,
-      "height": 41.5
+      "height": 42.62
     },
     "keyring": {
       "diameter": 4,
       "x": 0.09,
-      "y": 15.17,
+      "y": 15.73,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -2065,13 +2065,13 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
     "shape": {
       "type": "art",
       "art": "charm-guitar",
-      "width": 50.0,
-      "height": 48.12
+      "width": 48.5,
+      "height": 50.0
     },
     "keyring": {
       "diameter": 4,
-      "x": 3.77,
-      "y": 16.86,
+      "x": 3.63,
+      "y": 18.02,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -2110,12 +2110,12 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
       "type": "art",
       "art": "charm-gamepad",
       "width": 50.0,
-      "height": 37.62
+      "height": 39.25
     },
     "keyring": {
       "diameter": 4,
       "x": 0.19,
-      "y": 12.99,
+      "y": 13.81,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -2363,11 +2363,6 @@ export const charmTemplates: Pick<TemplateConfig, "slug" | "name" | "occasion" |
     "artSlots": [
       {
         "slot": "a",
-        "label": "Navy parts",
-        "default": "navy"
-      },
-      {
-        "slot": "b",
         "label": "Blue parts",
         "default": "blue"
       }

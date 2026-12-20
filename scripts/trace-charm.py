@@ -230,10 +230,19 @@ def trace(img, mask, args):
     # Light colours within ~1 mm of the outline (unless they are the body colour) take the
     # nearest non-light colour, so the outline stays the colour of the paint next to it.
     if getattr(args, "palette", None):
-        light = [i for i, cid in enumerate(ids) if i > 0 and cid in ("white", "beige", "silk-silver", "grey")]
+        edge_ids = ("white", "beige", "silk-silver", "grey", *(getattr(args, "edge_colours", None) or "").split(","))
+        light = [i for i, cid in enumerate(ids) if i > 0 and cid in edge_ids]
         if light:
             ring = (mask > 0) & (cv2.erode(mask, disk(1.0 * px_per_mm)) == 0)
             halo = ring & np.isin(L, light)
+            # Light patches that sit mostly along the edge (the charm's lit side wall in the
+            # picture, often 2 mm deep at the bottom) go as a whole.
+            wide = (mask > 0) & (cv2.erode(mask, disk(2.4 * px_per_mm)) == 0)
+            n_, comp_, st_, _ = cv2.connectedComponentsWithStats(np.isin(L, light).astype(np.uint8))
+            for j in range(1, n_):
+                cm = comp_ == j
+                if (cm & wide).sum() >= 0.6 * st_[j][4]:
+                    halo |= cm
             for _ in range(int(3 * px_per_mm)):
                 if not halo.any():
                     break
@@ -353,6 +362,7 @@ def main():
     p.add_argument("--tol", type=int, default=3, help="background flood tolerance (lower if a light edge leaks)")
     p.add_argument("--text", help="area for customer text, as fractions x,y,w,h of the charm box (top-left origin)")
     p.add_argument("--palette", help="filament colour ids to use, body first (e.g. white,black,orange,red); skips automatic colours")
+    p.add_argument("--edge-colours", help="extra colour ids that are only shading along the edge in this picture (e.g. navy)")
     p.add_argument("--keep-loop", action="store_true")
     p.add_argument("--debug", action="store_true")
     p.add_argument("--preview", help="write a PNG preview of the colour layers")
