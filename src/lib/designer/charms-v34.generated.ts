@@ -701,12 +701,12 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
       "type": "art",
       "art": "v3-birthday-cake",
       "width": 48.0,
-      "height": 43.12
+      "height": 41.12
     },
     "keyring": {
       "diameter": 4,
       "x": 0.25,
-      "y": 15.37,
+      "y": 14.37,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -745,12 +745,12 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
       "type": "art",
       "art": "v3-party-balloons",
       "width": 48.0,
-      "height": 43.88
+      "height": 41.88
     },
     "keyring": {
       "diameter": 4,
       "x": 1.33,
-      "y": 14.96,
+      "y": 13.96,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -1029,12 +1029,12 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
         "required": false,
         "region": {
           "x": -0.06,
-          "y": 3.38,
-          "w": 36.38,
-          "h": 15.0
+          "y": 2.62,
+          "w": 38.38,
+          "h": 18.25
         },
         "minSize": 3,
-        "maxSize": 12.0,
+        "maxSize": 14.6,
         "kind": "text"
       }
     ],
@@ -1793,13 +1793,13 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
     "shape": {
       "type": "art",
       "art": "v3-pizza",
-      "width": 44.62,
+      "width": 46.88,
       "height": 48.0
     },
     "keyring": {
       "diameter": 4,
-      "x": 0.03,
-      "y": 16.97,
+      "x": 0.01,
+      "y": 16.62,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -2008,13 +2008,13 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
     "shape": {
       "type": "art",
       "art": "v3-gemini",
-      "width": 40.75,
+      "width": 45.12,
       "height": 48.0
     },
     "keyring": {
       "diameter": 4,
-      "x": 0.15,
-      "y": 17.71,
+      "x": 0.17,
+      "y": 17.01,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -2102,13 +2102,13 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
     ]
   },
   {
-    "slug": "v4-messi",
+    "slug": "v4-jersey-10-stripes",
     "name": "Number 10 striped jersey",
     "occasion": "sports-fans",
     "description": "A sky-blue and white striped number 10 jersey.",
     "shape": {
       "type": "art",
-      "art": "v4-messi",
+      "art": "v4-jersey-10-stripes",
       "width": 40.88,
       "height": 48.0
     },
@@ -2120,12 +2120,30 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
       "min": 3.5,
       "max": 5
     },
-    "textFields": [],
+    "textFields": [
+      {
+        "id": "name",
+        "label": "Name on shirt",
+        "default": "ARJUN",
+        "placeholder": "ARJUN",
+        "maxCharacters": 10,
+        "required": false,
+        "region": {
+          "x": 0.31,
+          "y": -4.19,
+          "w": 25.25,
+          "h": 7.62
+        },
+        "minSize": 3,
+        "maxSize": 6.1,
+        "kind": "text"
+      }
+    ],
     "textModes": [
       "raised"
     ],
     "raisedHeight": 0.8,
-    "defaultBaseColour": "black",
+    "defaultBaseColour": "white",
     "defaultDetailColour": "sky-blue",
     "artSlots": [
       {
@@ -2135,13 +2153,8 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
       },
       {
         "slot": "b",
-        "label": "White parts",
-        "default": "white"
-      },
-      {
-        "slot": "c",
-        "label": "Brown parts",
-        "default": "brown"
+        "label": "Outline",
+        "default": "black"
       }
     ],
     "pricing": {
@@ -2150,13 +2163,13 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
     }
   },
   {
-    "slug": "v4-ronaldo",
+    "slug": "v4-jersey-7-red",
     "name": "Number 7 red jersey",
     "occasion": "sports-fans",
     "description": "A red number 7 jersey.",
     "shape": {
       "type": "art",
-      "art": "v4-ronaldo",
+      "art": "v4-jersey-7-red",
       "width": 41.62,
       "height": 48.0
     },
@@ -2168,28 +2181,41 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
       "min": 3.5,
       "max": 5
     },
-    "textFields": [],
+    "textFields": [
+      {
+        "id": "name",
+        "label": "Name on shirt",
+        "default": "KABIR",
+        "placeholder": "KABIR",
+        "maxCharacters": 10,
+        "required": false,
+        "region": {
+          "x": 0.31,
+          "y": -4.19,
+          "w": 25.75,
+          "h": 7.62
+        },
+        "minSize": 3,
+        "maxSize": 6.1,
+        "kind": "text"
+      }
+    ],
     "textModes": [
       "raised"
     ],
     "raisedHeight": 0.8,
-    "defaultBaseColour": "black",
-    "defaultDetailColour": "red",
+    "defaultBaseColour": "red",
+    "defaultDetailColour": "white",
     "artSlots": [
       {
         "slot": "a",
-        "label": "Red parts",
-        "default": "red"
-      },
-      {
-        "slot": "b",
         "label": "White parts",
         "default": "white"
       },
       {
-        "slot": "c",
-        "label": "Skin",
-        "default": "beige"
+        "slot": "b",
+        "label": "Outline",
+        "default": "black"
       }
     ],
     "pricing": {
@@ -2198,13 +2224,13 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
     }
   },
   {
-    "slug": "v4-neymar",
+    "slug": "v4-jersey-10-yellow",
     "name": "Number 10 yellow jersey",
     "occasion": "sports-fans",
     "description": "A yellow and green number 10 jersey.",
     "shape": {
       "type": "art",
-      "art": "v4-neymar",
+      "art": "v4-jersey-10-yellow",
       "width": 41.88,
       "height": 48.0
     },
@@ -2216,28 +2242,41 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
       "min": 3.5,
       "max": 5
     },
-    "textFields": [],
+    "textFields": [
+      {
+        "id": "name",
+        "label": "Name on shirt",
+        "default": "ROHAN",
+        "placeholder": "ROHAN",
+        "maxCharacters": 10,
+        "required": false,
+        "region": {
+          "x": 0.38,
+          "y": -6.69,
+          "w": 25.88,
+          "h": 7.62
+        },
+        "minSize": 3,
+        "maxSize": 6.1,
+        "kind": "text"
+      }
+    ],
     "textModes": [
       "raised"
     ],
     "raisedHeight": 0.8,
-    "defaultBaseColour": "black",
-    "defaultDetailColour": "yellow",
+    "defaultBaseColour": "yellow",
+    "defaultDetailColour": "black",
     "artSlots": [
       {
         "slot": "a",
-        "label": "Yellow parts",
-        "default": "yellow"
-      },
-      {
-        "slot": "b",
         "label": "Green parts",
         "default": "green"
       },
       {
-        "slot": "c",
-        "label": "Brown parts",
-        "default": "brown"
+        "slot": "b",
+        "label": "Outline",
+        "default": "black"
       }
     ],
     "pricing": {
@@ -2246,13 +2285,13 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
     }
   },
   {
-    "slug": "v4-mbappe",
+    "slug": "v4-jersey-7-navy",
     "name": "Number 7 navy jersey",
     "occasion": "sports-fans",
     "description": "A navy number 7 jersey.",
     "shape": {
       "type": "art",
-      "art": "v4-mbappe",
+      "art": "v4-jersey-7-navy",
       "width": 43.0,
       "height": 48.0
     },
@@ -2264,28 +2303,41 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
       "min": 3.5,
       "max": 5
     },
-    "textFields": [],
+    "textFields": [
+      {
+        "id": "name",
+        "label": "Name on shirt",
+        "default": "AISHA",
+        "placeholder": "AISHA",
+        "maxCharacters": 10,
+        "required": false,
+        "region": {
+          "x": 0.31,
+          "y": -4.69,
+          "w": 26.62,
+          "h": 7.62
+        },
+        "minSize": 3,
+        "maxSize": 6.1,
+        "kind": "text"
+      }
+    ],
     "textModes": [
       "raised"
     ],
     "raisedHeight": 0.8,
-    "defaultBaseColour": "black",
-    "defaultDetailColour": "navy",
+    "defaultBaseColour": "navy",
+    "defaultDetailColour": "white",
     "artSlots": [
       {
         "slot": "a",
-        "label": "Navy parts",
-        "default": "navy"
-      },
-      {
-        "slot": "b",
         "label": "White parts",
         "default": "white"
       },
       {
-        "slot": "c",
-        "label": "Brown parts",
-        "default": "brown"
+        "slot": "b",
+        "label": "Outline",
+        "default": "black"
       }
     ],
     "pricing": {
@@ -2294,13 +2346,13 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
     }
   },
   {
-    "slug": "v4-haaland",
+    "slug": "v4-jersey-9-sky",
     "name": "Number 9 sky-blue jersey",
     "occasion": "sports-fans",
     "description": "A sky-blue number 9 jersey.",
     "shape": {
       "type": "art",
-      "art": "v4-haaland",
+      "art": "v4-jersey-9-sky",
       "width": 43.75,
       "height": 48.0
     },
@@ -2312,28 +2364,41 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
       "min": 3.5,
       "max": 5
     },
-    "textFields": [],
+    "textFields": [
+      {
+        "id": "name",
+        "label": "Name on shirt",
+        "default": "DEV",
+        "placeholder": "DEV",
+        "maxCharacters": 10,
+        "required": false,
+        "region": {
+          "x": 0.44,
+          "y": -6.69,
+          "w": 27.12,
+          "h": 7.62
+        },
+        "minSize": 3,
+        "maxSize": 6.1,
+        "kind": "text"
+      }
+    ],
     "textModes": [
       "raised"
     ],
     "raisedHeight": 0.8,
-    "defaultBaseColour": "black",
-    "defaultDetailColour": "sky-blue",
+    "defaultBaseColour": "sky-blue",
+    "defaultDetailColour": "black",
     "artSlots": [
       {
         "slot": "a",
-        "label": "Sky blue parts",
-        "default": "sky-blue"
-      },
-      {
-        "slot": "b",
         "label": "White parts",
         "default": "white"
       },
       {
-        "slot": "c",
-        "label": "Yellow parts",
-        "default": "yellow"
+        "slot": "b",
+        "label": "Outline",
+        "default": "black"
       }
     ],
     "pricing": {
@@ -2342,13 +2407,13 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
     }
   },
   {
-    "slug": "v4-bellingham",
+    "slug": "v4-jersey-5-white",
     "name": "Number 5 white jersey",
     "occasion": "sports-fans",
     "description": "A white number 5 jersey.",
     "shape": {
       "type": "art",
-      "art": "v4-bellingham",
+      "art": "v4-jersey-5-white",
       "width": 42.88,
       "height": 48.0
     },
@@ -2360,18 +2425,36 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
       "min": 3.5,
       "max": 5
     },
-    "textFields": [],
+    "textFields": [
+      {
+        "id": "name",
+        "label": "Name on shirt",
+        "default": "VIKRAM",
+        "placeholder": "VIKRAM",
+        "maxCharacters": 10,
+        "required": false,
+        "region": {
+          "x": 0.31,
+          "y": -8.56,
+          "w": 26.5,
+          "h": 7.62
+        },
+        "minSize": 3,
+        "maxSize": 6.1,
+        "kind": "text"
+      }
+    ],
     "textModes": [
       "raised"
     ],
     "raisedHeight": 0.8,
-    "defaultBaseColour": "black",
-    "defaultDetailColour": "white",
+    "defaultBaseColour": "white",
+    "defaultDetailColour": "black",
     "artSlots": [
       {
         "slot": "a",
-        "label": "White parts",
-        "default": "white"
+        "label": "Outline",
+        "default": "black"
       },
       {
         "slot": "b",
@@ -2385,13 +2468,13 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
     }
   },
   {
-    "slug": "v4-salah",
+    "slug": "v4-jersey-11-red",
     "name": "Number 11 red jersey",
     "occasion": "sports-fans",
     "description": "A red number 11 jersey.",
     "shape": {
       "type": "art",
-      "art": "v4-salah",
+      "art": "v4-jersey-11-red",
       "width": 41.0,
       "height": 48.0
     },
@@ -2403,28 +2486,41 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
       "min": 3.5,
       "max": 5
     },
-    "textFields": [],
+    "textFields": [
+      {
+        "id": "name",
+        "label": "Name on shirt",
+        "default": "ISHAAN",
+        "placeholder": "ISHAAN",
+        "maxCharacters": 10,
+        "required": false,
+        "region": {
+          "x": 0.31,
+          "y": -7.56,
+          "w": 25.38,
+          "h": 7.62
+        },
+        "minSize": 3,
+        "maxSize": 6.1,
+        "kind": "text"
+      }
+    ],
     "textModes": [
       "raised"
     ],
     "raisedHeight": 0.8,
-    "defaultBaseColour": "black",
-    "defaultDetailColour": "red",
+    "defaultBaseColour": "red",
+    "defaultDetailColour": "white",
     "artSlots": [
       {
         "slot": "a",
-        "label": "Red parts",
-        "default": "red"
-      },
-      {
-        "slot": "b",
         "label": "White parts",
         "default": "white"
       },
       {
-        "slot": "c",
-        "label": "Brown parts",
-        "default": "brown"
+        "slot": "b",
+        "label": "Outline",
+        "default": "black"
       }
     ],
     "pricing": {
@@ -2433,13 +2529,13 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
     }
   },
   {
-    "slug": "v4-vinicius-jr",
+    "slug": "v4-jersey-7-white",
     "name": "Number 7 white jersey",
     "occasion": "sports-fans",
     "description": "A white number 7 jersey.",
     "shape": {
       "type": "art",
-      "art": "v4-vinicius-jr",
+      "art": "v4-jersey-7-white",
       "width": 42.62,
       "height": 48.0
     },
@@ -2451,18 +2547,36 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
       "min": 3.5,
       "max": 5
     },
-    "textFields": [],
+    "textFields": [
+      {
+        "id": "name",
+        "label": "Name on shirt",
+        "default": "ZARA",
+        "placeholder": "ZARA",
+        "maxCharacters": 10,
+        "required": false,
+        "region": {
+          "x": 0.38,
+          "y": -6.69,
+          "w": 26.38,
+          "h": 7.62
+        },
+        "minSize": 3,
+        "maxSize": 6.1,
+        "kind": "text"
+      }
+    ],
     "textModes": [
       "raised"
     ],
     "raisedHeight": 0.8,
-    "defaultBaseColour": "black",
-    "defaultDetailColour": "white",
+    "defaultBaseColour": "white",
+    "defaultDetailColour": "black",
     "artSlots": [
       {
         "slot": "a",
-        "label": "White parts",
-        "default": "white"
+        "label": "Outline",
+        "default": "black"
       },
       {
         "slot": "b",
@@ -2476,20 +2590,20 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
     }
   },
   {
-    "slug": "v4-virat-kohli",
+    "slug": "v4-cricketer-blue-cap",
     "name": "Cricketer in blue cap",
     "occasion": "sports-fans",
     "description": "A bearded cricketer in a blue cap.",
     "shape": {
       "type": "art",
-      "art": "v4-virat-kohli",
-      "width": 41.38,
+      "art": "v4-cricketer-blue-cap",
+      "width": 43.0,
       "height": 48.0
     },
     "keyring": {
       "diameter": 4,
-      "x": 0.75,
-      "y": 18.57,
+      "x": 0.81,
+      "y": 18.35,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -2524,20 +2638,20 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
     }
   },
   {
-    "slug": "v4-rohit-sharma",
+    "slug": "v4-cricketer-beard",
     "name": "Cricketer with beard",
     "occasion": "sports-fans",
     "description": "A cricketer in a blue cap with a full beard.",
     "shape": {
       "type": "art",
-      "art": "v4-rohit-sharma",
-      "width": 47.38,
-      "height": 48.0
+      "art": "v4-cricketer-beard",
+      "width": 48.0,
+      "height": 46.12
     },
     "keyring": {
       "diameter": 4,
       "x": 0,
-      "y": 21.5,
+      "y": 20.56,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -2559,11 +2673,6 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
         "slot": "b",
         "label": "Skin",
         "default": "beige"
-      },
-      {
-        "slot": "c",
-        "label": "White parts",
-        "default": "white"
       }
     ],
     "pricing": {
@@ -2572,13 +2681,13 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
     }
   },
   {
-    "slug": "v4-ms-dhoni",
+    "slug": "v4-cricketer-yellow-cap",
     "name": "Cricketer in yellow cap",
     "occasion": "sports-fans",
     "description": "A cricketer in a yellow cap.",
     "shape": {
       "type": "art",
-      "art": "v4-ms-dhoni",
+      "art": "v4-cricketer-yellow-cap",
       "width": 48.0,
       "height": 44.62
     },
@@ -2615,20 +2724,20 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
     }
   },
   {
-    "slug": "v4-sachin-tendulkar",
+    "slug": "v4-cricketer-curly-hair",
     "name": "Curly-haired cricketer",
     "occasion": "sports-fans",
     "description": "A smiling curly-haired cricketer.",
     "shape": {
       "type": "art",
-      "art": "v4-sachin-tendulkar",
-      "width": 46.75,
-      "height": 48.0
+      "art": "v4-cricketer-curly-hair",
+      "width": 48.0,
+      "height": 46.62
     },
     "keyring": {
       "diameter": 4,
       "x": 0,
-      "y": 21.5,
+      "y": 20.81,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -2663,20 +2772,20 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
     }
   },
   {
-    "slug": "v4-ab-de-villiers",
+    "slug": "v4-cricketer-short-hair",
     "name": "Bearded cricketer",
     "occasion": "sports-fans",
     "description": "A cricketer with short hair and a beard.",
     "shape": {
       "type": "art",
-      "art": "v4-ab-de-villiers",
+      "art": "v4-cricketer-short-hair",
       "width": 48.0,
-      "height": 47.25
+      "height": 44.5
     },
     "keyring": {
       "diameter": 4,
       "x": 0,
-      "y": 21.125,
+      "y": 19.75,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -2706,20 +2815,20 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
     }
   },
   {
-    "slug": "v4-hardik-pandya",
+    "slug": "v4-cricketer-sunglasses",
     "name": "Cricketer in sunglasses",
     "occasion": "sports-fans",
     "description": "A cricketer with sunglasses.",
     "shape": {
       "type": "art",
-      "art": "v4-hardik-pandya",
+      "art": "v4-cricketer-sunglasses",
       "width": 48.0,
-      "height": 46.62
+      "height": 43.88
     },
     "keyring": {
       "diameter": 4,
       "x": 0,
-      "y": 20.81,
+      "y": 19.44,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -2754,20 +2863,20 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
     }
   },
   {
-    "slug": "v4-jasprit-bumrah",
+    "slug": "v4-fast-bowler",
     "name": "Fast bowler",
     "occasion": "sports-fans",
     "description": "A smiling bearded cricketer.",
     "shape": {
       "type": "art",
-      "art": "v4-jasprit-bumrah",
+      "art": "v4-fast-bowler",
       "width": 48.0,
-      "height": 46.25
+      "height": 44.25
     },
     "keyring": {
       "diameter": 4,
       "x": 0,
-      "y": 20.625,
+      "y": 19.625,
       "wall": 1.8,
       "min": 3.5,
       "max": 5
@@ -2802,20 +2911,20 @@ export const charmTemplatesV34: (Pick<TemplateConfig, "slug" | "name" | "occasio
     }
   },
   {
-    "slug": "v4-kl-rahul",
+    "slug": "v4-cricketer-blue",
     "name": "Cricketer in blue",
     "occasion": "sports-fans",
     "description": "A cricketer in a blue cap and jersey.",
     "shape": {
       "type": "art",
-      "art": "v4-kl-rahul",
+      "art": "v4-cricketer-blue",
       "width": 48.0,
-      "height": 46.25
+      "height": 44.25
     },
     "keyring": {
       "diameter": 4,
       "x": 0,
-      "y": 20.625,
+      "y": 19.625,
       "wall": 1.8,
       "min": 3.5,
       "max": 5

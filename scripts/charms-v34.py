@@ -8,8 +8,8 @@ CROPS_DIR holds one PNG per charm, named <name>.png (cut from the two pictures w
 segment-grid.py, kept in the project files under keychains/crops/). Writes
 public/designer/art/v3-*.json / v4-*.json and src/lib/designer/charms-v34.generated.ts.
 
-Brand logos, club crests and IPL team badges from Volume 4 are left out on purpose:
-copies of those marks can't be sold without a licence.
+Brand logos, club crests and IPL team badges from Volume 4 are left out on purpose, and the
+player names on the shirts become the customer's own text: those can't be sold without a licence.
 """
 import argparse, importlib.util, json, os, sys
 from types import SimpleNamespace
@@ -47,7 +47,7 @@ CHARMS = [
     (3, "cupcake", "Cupcake", "birthday", "A cupcake with sprinkles and a cherry.", "black,white,yellow,red", {}),
     (3, "birthday-number", "Birthday number one", "birthday", "A big number 1 with a crown and stars.", "black,yellow,purple,white", {}),
     (3, "party-hat", "Party hat", "birthday", "A purple party hat with stars.", "black,purple,yellow,white", {}),
-    (3, "bestie-heart", "Bestie heart", "friendship", "A heart with a word for your best friend.", "red,white,black", {"text": "0.12,0.24,0.76,0.36", "colours": 3, "label": "Word", "default": "Bestie"}),
+    (3, "bestie-heart", "Bestie heart", "friendship", "A heart with a word for your best friend.", "red,white,black", {"text": "0.10,0.22,0.80,0.44", "colours": 3, "label": "Word", "default": "Bestie"}),
     (3, "diya", "Festive diya", "diwali", "A red and gold diya with a flame.", "black,red,yellow,orange", {}),
     (3, "ganesha", "Ganesha", "devotional", "A golden Ganesha.", "black,orange,yellow,red", {}),
     (3, "trident", "Trishul", "devotional", "Shiva's trishul with a damru.", "black,yellow,orange,white", {}),
@@ -72,22 +72,22 @@ CHARMS = [
     (3, "traveller", "Traveller", "hobbies", "A plane flying around the globe.", "black,blue,green,white", {}),
     (3, "gemini", "Gemini zodiac", "general", "The Gemini sign with stars.", "black,navy,yellow,white", {}),
     (3, "pet-name", "Pet name paw", "pets", "A paw with a bone and your pet's name.", "yellow,orange,black", {"text": "0.14,0.37,0.72,0.33", "colours": 3, "label": "Pet's name", "default": "Rocky"}),
-    (4, "messi", "Number 10 striped jersey", "sports-fans", "A sky-blue and white striped number 10 jersey.", "black,sky-blue,white,brown", {"pricing": V4}),
-    (4, "ronaldo", "Number 7 red jersey", "sports-fans", "A red number 7 jersey.", "black,red,white,beige", {"pricing": V4}),
-    (4, "neymar", "Number 10 yellow jersey", "sports-fans", "A yellow and green number 10 jersey.", "black,yellow,green,brown", {"pricing": V4}),
-    (4, "mbappe", "Number 7 navy jersey", "sports-fans", "A navy number 7 jersey.", "black,navy,white,brown", {"pricing": V4}),
-    (4, "haaland", "Number 9 sky-blue jersey", "sports-fans", "A sky-blue number 9 jersey.", "black,sky-blue,white,yellow", {"pricing": V4}),
-    (4, "bellingham", "Number 5 white jersey", "sports-fans", "A white number 5 jersey.", "black,white,brown", {"pricing": V4}),
-    (4, "salah", "Number 11 red jersey", "sports-fans", "A red number 11 jersey.", "black,red,white,brown", {"pricing": V4}),
-    (4, "vinicius-jr", "Number 7 white jersey", "sports-fans", "A white number 7 jersey.", "black,white,brown", {"pricing": V4}),
-    (4, "virat-kohli", "Cricketer in blue cap", "sports-fans", "A bearded cricketer in a blue cap.", "black,blue,beige,white", {"pricing": V4}),
-    (4, "rohit-sharma", "Cricketer with beard", "sports-fans", "A cricketer in a blue cap with a full beard.", "black,blue,beige,white", {"pricing": V4}),
-    (4, "ms-dhoni", "Cricketer in yellow cap", "sports-fans", "A cricketer in a yellow cap.", "black,yellow,beige,blue", {"pricing": V4}),
-    (4, "sachin-tendulkar", "Curly-haired cricketer", "sports-fans", "A smiling curly-haired cricketer.", "black,beige,blue,brown", {"pricing": V4}),
-    (4, "ab-de-villiers", "Bearded cricketer", "sports-fans", "A cricketer with short hair and a beard.", "black,beige,white,blue", {"pricing": V4}),
-    (4, "hardik-pandya", "Cricketer in sunglasses", "sports-fans", "A cricketer with sunglasses.", "black,beige,blue,sky-blue", {"pricing": V4}),
-    (4, "jasprit-bumrah", "Fast bowler", "sports-fans", "A smiling bearded cricketer.", "black,beige,blue,white", {"pricing": V4}),
-    (4, "kl-rahul", "Cricketer in blue", "sports-fans", "A cricketer in a blue cap and jersey.", "black,blue,beige,white", {"pricing": V4}),
+    (4, "messi", "Number 10 striped jersey", "sports-fans", "A sky-blue and white striped number 10 jersey.", "white,sky-blue,black", {"pricing": V4, "id": "jersey-10-stripes", "text": "0.20,0.51,0.62,0.16", "colours": 3, "label": "Name on shirt", "default": "ARJUN"}),
+    (4, "ronaldo", "Number 7 red jersey", "sports-fans", "A red number 7 jersey.", "red,white,black", {"pricing": V4, "id": "jersey-7-red", "text": "0.20,0.51,0.62,0.16", "colours": 3, "label": "Name on shirt", "default": "KABIR"}),
+    (4, "neymar", "Number 10 yellow jersey", "sports-fans", "A yellow and green number 10 jersey.", "yellow,green,black", {"pricing": V4, "id": "jersey-10-yellow", "text": "0.20,0.56,0.62,0.16", "colours": 3, "label": "Name on shirt", "default": "ROHAN"}),
+    (4, "mbappe", "Number 7 navy jersey", "sports-fans", "A navy number 7 jersey.", "navy,white,black", {"pricing": V4, "id": "jersey-7-navy", "text": "0.20,0.52,0.62,0.16", "colours": 3, "label": "Name on shirt", "default": "AISHA"}),
+    (4, "haaland", "Number 9 sky-blue jersey", "sports-fans", "A sky-blue number 9 jersey.", "sky-blue,white,black", {"pricing": V4, "id": "jersey-9-sky", "text": "0.20,0.56,0.62,0.16", "colours": 3, "label": "Name on shirt", "default": "DEV"}),
+    (4, "bellingham", "Number 5 white jersey", "sports-fans", "A white number 5 jersey.", "white,black,brown", {"pricing": V4, "id": "jersey-5-white", "text": "0.20,0.60,0.62,0.16", "colours": 3, "label": "Name on shirt", "default": "VIKRAM"}),
+    (4, "salah", "Number 11 red jersey", "sports-fans", "A red number 11 jersey.", "red,white,black", {"pricing": V4, "id": "jersey-11-red", "text": "0.20,0.58,0.62,0.16", "colours": 3, "label": "Name on shirt", "default": "ISHAAN"}),
+    (4, "vinicius-jr", "Number 7 white jersey", "sports-fans", "A white number 7 jersey.", "white,black,brown", {"pricing": V4, "id": "jersey-7-white", "text": "0.20,0.56,0.62,0.16", "colours": 3, "label": "Name on shirt", "default": "ZARA"}),
+    (4, "virat-kohli", "Cricketer in blue cap", "sports-fans", "A bearded cricketer in a blue cap.", "black,blue,beige,white", {"pricing": V4, "id": "cricketer-blue-cap"}),
+    (4, "rohit-sharma", "Cricketer with beard", "sports-fans", "A cricketer in a blue cap with a full beard.", "black,blue,beige,white", {"pricing": V4, "id": "cricketer-beard"}),
+    (4, "ms-dhoni", "Cricketer in yellow cap", "sports-fans", "A cricketer in a yellow cap.", "black,yellow,beige,blue", {"pricing": V4, "id": "cricketer-yellow-cap"}),
+    (4, "sachin-tendulkar", "Curly-haired cricketer", "sports-fans", "A smiling curly-haired cricketer.", "black,beige,blue,brown", {"pricing": V4, "id": "cricketer-curly-hair"}),
+    (4, "ab-de-villiers", "Bearded cricketer", "sports-fans", "A cricketer with short hair and a beard.", "black,beige,white,blue", {"pricing": V4, "id": "cricketer-short-hair"}),
+    (4, "hardik-pandya", "Cricketer in sunglasses", "sports-fans", "A cricketer with sunglasses.", "black,beige,blue,sky-blue", {"pricing": V4, "id": "cricketer-sunglasses"}),
+    (4, "jasprit-bumrah", "Fast bowler", "sports-fans", "A smiling bearded cricketer.", "black,beige,blue,white", {"pricing": V4, "id": "fast-bowler"}),
+    (4, "kl-rahul", "Cricketer in blue", "sports-fans", "A cricketer in a blue cap and jersey.", "black,blue,beige,white", {"pricing": V4, "id": "cricketer-blue"}),
 ]
 
 
@@ -102,7 +102,7 @@ def main():
     os.makedirs(art_dir, exist_ok=True)
     templates = []
     for vol, name, title, occ, desc, palette, opt in CHARMS:
-        art_id = f"v{vol}-{name}"
+        art_id = f"v{vol}-{opt.get('id', name)}"
         path = os.path.join(art_dir, f"{art_id}.json")
         if not only or name in only:
             img = cv2.imread(os.path.join(a.crops, f"{name}.png"))
