@@ -1806,4 +1806,15 @@ const pictureCharmsV34: TemplateConfig[] = charmTemplatesV34.map((c) => template
 
 export const builtInTemplates: TemplateConfig[] = [...pictureCharms, ...pictureCharmsV34, ...defaultTemplates.filter((t) => !RETIRED_TEMPLATES.includes(t.slug))];
 
-export const defaultTemplateRecords: TemplateRecord[] = builtInTemplates.map((config, i) => ({ config, version: 1, active: true, sort: i + 1 }));
+/**
+ * Look-alikes of known characters and real cricketers. Added hidden (active: false) so
+ * "Add new designs" in admin doesn't publish them; Jey can switch any of them on there.
+ */
+export const HIDDEN_BY_DEFAULT = [
+  "v3-anime-pirate", "v3-ninja-hero", "v3-saiyan-hero", "v3-robot-cat", "v3-electric-pet", "v3-web-hero", "v3-armoured-hero", "v3-space-trooper",
+  "charm-sorcerer",
+  "v4-cricketer-blue-cap", "v4-cricketer-beard", "v4-cricketer-yellow-cap", "v4-cricketer-curly-hair", "v4-cricketer-short-hair",
+  "v4-cricketer-sunglasses", "v4-fast-bowler", "v4-cricketer-blue",
+];
+
+export const defaultTemplateRecords: TemplateRecord[] = builtInTemplates.map((config, i) => ({ config, version: 1, active: !HIDDEN_BY_DEFAULT.includes(config.slug), sort: i + 1 }));
